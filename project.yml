@@ -3,6 +3,8 @@ options:
   bundleIdPrefix: org.macwave
   deploymentTarget:
     macOS: "13.0"
+    # iPhone XR 上的 TrollStore 只到 iOS 15.3.1，因此 iOS 版以 15.0 为下限
+    iOS: "15.0"
 targets:
   Elysia:
     type: application
@@ -19,3 +21,21 @@ targets:
         INFOPLIST_KEY_CFBundleIconFile: AppIcon
         INFOPLIST_KEY_CFBundleIconName: AppIcon
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Sha0huaZhang. MIT License."
+
+  # 探针：只读资料库，核对曲目数与 persistentID 是否与 Mac 一致。
+  # 与 Elysia 主体完全独立，用不上一行 Elysia 代码，因此可先行打包验证。
+  ElysiaProbe:
+    type: application
+    platform: iOS
+    sources:
+      - iOSProbe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.macwave.ElysiaProbe
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Elysia 探针"
+        INFOPLIST_KEY_NSAppleMusicUsageDescription: "读取你的资料库，仅用于核对曲目与标识，不会修改任何内容。"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"

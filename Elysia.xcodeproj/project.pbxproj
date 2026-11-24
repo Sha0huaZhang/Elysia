@@ -35,8 +35,10 @@
 		C47AB7DA93AC542FEDD5FDC6 /* SongListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EFFB3A0030F2EBFC8CE58C5 /* SongListView.swift */; };
 		CE2F9A9B3941F9706C319C76 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82042435909503373FD81B3B /* SidebarView.swift */; };
 		CE689792AC45932D60881937 /* PlayerControlBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411DDE90D74EF5F6508E935E /* PlayerControlBar.swift */; };
+		D0D3C76B30CC43705E392022 /* ProbeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1F2E0F91A3C4B90728B3F3 /* ProbeApp.swift */; };
 		D1717E61031A3AAE20882414 /* PlaylistSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120190F24BA1932F3ECAD7A9 /* PlaylistSheet.swift */; };
 		D47E33A1E86BB6A1CD7AD2E2 /* PlaylistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA77F9D1311984A9BCAE4A3 /* PlaylistsView.swift */; };
+		E452477EDC5BB5975EECC2C6 /* MusicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A292C0664297A35CD4E374F /* MusicModel.swift */; };
 		E83C376871856CED1A113902 /* AlbumsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CB90AA0C86425B39EC6766 /* AlbumsView.swift */; };
 		EB5FA17C967C53A1C3DD9E81 /* ComingSoonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81BE71E0D701C7FADDF2CBDA /* ComingSoonView.swift */; };
 		F4B64DA47184F93B7D2C9801 /* MediaKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2A7E5A10306C7BCB1D28C8 /* MediaKeys.swift */; };
@@ -51,12 +53,14 @@
 		1D3E44E1927D19A4A5F03E9B /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		2CA77F9D1311984A9BCAE4A3 /* PlaylistsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistsView.swift; sourceTree = "<group>"; };
 		2E21AB5EF498774F87323DA2 /* Elysia.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Elysia.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3A1F2E0F91A3C4B90728B3F3 /* ProbeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeApp.swift; sourceTree = "<group>"; };
 		3A30A4F8A4703F1CB9FA1863 /* MusicData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicData.swift; sourceTree = "<group>"; };
 		3B2A7E5A10306C7BCB1D28C8 /* MediaKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeys.swift; sourceTree = "<group>"; };
 		3C0AA7C5734B8053801AC3BB /* EdgeScroll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EdgeScroll.swift; sourceTree = "<group>"; };
 		411DDE90D74EF5F6508E935E /* PlayerControlBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerControlBar.swift; sourceTree = "<group>"; };
 		424B85B5E4C0CAAFB41C665B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		4A20974486B142CA1B19234F /* Album.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Album.swift; sourceTree = "<group>"; };
+		4A292C0664297A35CD4E374F /* MusicModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicModel.swift; sourceTree = "<group>"; };
 		4AADE723358BCC6F9DF7FA45 /* ArtistSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSettings.swift; sourceTree = "<group>"; };
 		4CC875E3AB1CAC40BA0EAC89 /* AlbumRenameSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumRenameSheet.swift; sourceTree = "<group>"; };
 		4EFFB3A0030F2EBFC8CE58C5 /* SongListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongListView.swift; sourceTree = "<group>"; };
@@ -72,6 +76,7 @@
 		8DBF8BDB0BD18BC704604D82 /* SongSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongSearch.swift; sourceTree = "<group>"; };
 		A0737928E41B180E0C8404F4 /* ElysiaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElysiaApp.swift; sourceTree = "<group>"; };
 		B0F90AE30B61A5EA27E51A9E /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		B2F810C8F522F45CBCCA1060 /* ElysiaProbe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ElysiaProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4FA85969FCFEE5696C9E527 /* ArtistsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistsView.swift; sourceTree = "<group>"; };
 		B645E8EAC09769793F3C71C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B64795FDA612B173C0FC681D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -104,6 +109,7 @@
 				D3592446C8CD3D7F32D98F0F /* LibraryLimits.swift */,
 				3B2A7E5A10306C7BCB1D28C8 /* MediaKeys.swift */,
 				3A30A4F8A4703F1CB9FA1863 /* MusicData.swift */,
+				4A292C0664297A35CD4E374F /* MusicModel.swift */,
 				E41EFAAD4F3E3C0C26348536 /* NetworkMonitor.swift */,
 				411DDE90D74EF5F6508E935E /* PlayerControlBar.swift */,
 				6F723B27D1EFBD676D7281E3 /* Playlist.swift */,
@@ -124,10 +130,19 @@
 			path = Elysia;
 			sourceTree = "<group>";
 		};
+		5D2A8D0EA52551C72279B12F /* iOSProbe */ = {
+			isa = PBXGroup;
+			children = (
+				3A1F2E0F91A3C4B90728B3F3 /* ProbeApp.swift */,
+			);
+			path = iOSProbe;
+			sourceTree = "<group>";
+		};
 		D76D69E49326741925B16B68 = {
 			isa = PBXGroup;
 			children = (
 				0577FBA509DC9CEA8A841F87 /* Elysia */,
+				5D2A8D0EA52551C72279B12F /* iOSProbe */,
 				F2C326C6B10B18801174C96E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -136,6 +151,7 @@
 			isa = PBXGroup;
 			children = (
 				2E21AB5EF498774F87323DA2 /* Elysia.app */,
+				B2F810C8F522F45CBCCA1060 /* ElysiaProbe.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -143,6 +159,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		46F420DD721310CE47FAEAE4 /* ElysiaProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B80754A523FBFD6F3804C7C9 /* Build configuration list for PBXNativeTarget "ElysiaProbe" */;
+			buildPhases = (
+				A4A4E15DBFFA5D2EB3356DE8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ElysiaProbe;
+			packageProductDependencies = (
+			);
+			productName = ElysiaProbe;
+			productReference = B2F810C8F522F45CBCCA1060 /* ElysiaProbe.app */;
+			productType = "com.apple.product-type.application";
+		};
 		70C78C739761AD4E4C2F7F19 /* Elysia */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FA7F6FE2D0C0FBFE1FE28B24 /* Build configuration list for PBXNativeTarget "Elysia" */;
@@ -168,7 +201,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 				};
 			};
@@ -188,6 +221,7 @@
 			projectRoot = "";
 			targets = (
 				70C78C739761AD4E4C2F7F19 /* Elysia */,
+				46F420DD721310CE47FAEAE4 /* ElysiaProbe */,
 			);
 		};
 /* End PBXProject section */
@@ -205,6 +239,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A4A4E15DBFFA5D2EB3356DE8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D0D3C76B30CC43705E392022 /* ProbeApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F09ADF158BABDBC574D086DA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -226,6 +268,7 @@
 				3E712B5954A740DA3927B56E /* LibraryLimits.swift in Sources */,
 				F4B64DA47184F93B7D2C9801 /* MediaKeys.swift in Sources */,
 				6AC52737ACC0005FC103DA26 /* MusicData.swift in Sources */,
+				E452477EDC5BB5975EECC2C6 /* MusicModel.swift in Sources */,
 				33E850361581264BC9A6D6DD /* NetworkMonitor.swift in Sources */,
 				CE689792AC45932D60881937 /* PlayerControlBar.swift in Sources */,
 				4D175465B26E2FB7D9B63341 /* Playlist.swift in Sources */,
@@ -259,6 +302,48 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		178A4575113340E9403A98C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Elysia 探针";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "读取你的资料库，仅用于核对曲目与标识，不会修改任何内容。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.macwave.ElysiaProbe;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		186D120BCA00D61500541708 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Elysia 探针";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "读取你的资料库，仅用于核对曲目与标识，不会修改任何内容。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.macwave.ElysiaProbe;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		3DD368CE076BFAB446DB5F1A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -324,11 +409,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -406,12 +491,12 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -421,6 +506,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		B80754A523FBFD6F3804C7C9 /* Build configuration list for PBXNativeTarget "ElysiaProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				186D120BCA00D61500541708 /* Debug */,
+				178A4575113340E9403A98C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		C419620507B8B70D7C022E46 /* Build configuration list for PBXProject "Elysia" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
