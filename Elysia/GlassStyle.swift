@@ -60,9 +60,11 @@ struct GlassControlCluster<Content: View>: View {
 /// 两种情况下它都只是一个 background，不参与布局，因此指针扫过时行高不会变、
 /// 列表不会跟着上下跳。
 ///
-/// 玻璃调得比系统默认更实一些，否则压在白色列表上几乎看不出来：
-/// `tint` 随外观取色（浅色模式略微压暗、深色模式提亮），`interactive` 让它在
-/// 指针进入时自己有一点点反应，外面再描一圈很淡的白边把轮廓勾出来。
+/// 玻璃走「更透、更白」的方向：`Glass.clear` 加淡淡的白色着色，压在白底列表上
+/// 接近纯白（实测填充 253/255），像一层薄雾，只有内容自身与描边透出来。
+///
+/// 一个实测结论：`Glass.regular` 加白着色会更灰（230/255），越想白反而越暗；
+/// 要「更白更透」必须用 `Glass.clear`。要更明显时加白色浓度或描边即可。
 struct HoverGlassBackground<S: InsettableShape>: View {
     let isActive: Bool
     let shape: S
@@ -73,13 +75,13 @@ struct HoverGlassBackground<S: InsettableShape>: View {
                 shape
                     .fill(.clear)
                     .glassEffect(
-                        .regular
-                            .tint(Color.primary.opacity(0.10))
+                        .clear
+                            .tint(Color.white.opacity(0.30))
                             .interactive(),
                         in: shape
                     )
                     .overlay {
-                        shape.strokeBorder(Color.white.opacity(0.45), lineWidth: 1)
+                        shape.strokeBorder(Color.white.opacity(0.65), lineWidth: 1)
                     }
                     .transition(.opacity)
             }
