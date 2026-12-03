@@ -30,6 +30,9 @@ struct SongListView: View {
     /// 封面预取：最近出现过的行，以及正在跑的预取任务。
     /// 同样用引用类型——滚动时每一步都在变，走 @State 会不停重绘。
     @State private var prefetch = PrefetchState()
+    /// 当前悬停在哪一行。只认一个 id：各行自己记状态时，指针快速扫过会有两行
+    /// 同时认为自己被悬停（退出事件可能丢失），高亮就叠在一起。
+    @State private var hoveredID: String? = nil
     /// 拖动到边缘时的自动滚动
     @State private var autoScrollTask: Task<Void, Never>? = nil
     @State private var autoScrollDirection = 0
@@ -80,8 +83,16 @@ struct SongListView: View {
                                 isPlaying: song.id == nowPlayingID && isPlaying,
                                 isPlayable: isOnline || song.isDownloaded,
                                 isDragging: draggingID == song.id,
+                                isHovered: hoveredID == song.id,
                                 isReorderEnabled: isReorderEnabled,
                                 onPlay: onPlay,
+                                onHoverChanged: { hovering in
+                                    if hovering {
+                                        hoveredID = song.id
+                                    } else if hoveredID == song.id {
+                                        hoveredID = nil
+                                    }
+                                },
                                 onDragChanged: { pointerY, startY, artwork in
                                     if draggingID != song.id {
                                         draggingID = song.id
@@ -100,7 +111,6 @@ struct SongListView: View {
                                 }
                             )
                             .id(song.id)
-                            .padding(.horizontal, 12)
                             // 这一行进入过可视区：按它的位置安排封面预取
                             .onAppear { noteVisible(index) }
 
@@ -317,12 +327,14 @@ struct SongRowView: View {
     /// 当前能否播放。离线且未下载时为 false，文字标灰提示播不了
     let isPlayable: Bool
     let isDragging: Bool
+    /// 指针是否停在这一行，由列表统一判定（见 SongListView.hoveredID）
+    let isHovered: Bool
     let isReorderEnabled: Bool
     let onPlay: (String) -> Void
+    let onHoverChanged: (Bool) -> Void
     let onDragChanged: (CGFloat, CGFloat, NSImage?) -> Void
     let onDragEnded: (CGFloat, CGFloat) -> Void
 
-    @State private var isHovering = false
     @State private var artworkImage: NSImage? = nil
 
     var body: some View {
@@ -363,7 +375,7 @@ struct SongRowView: View {
 
             Spacer()
 
-            if isHovering, !isDragging {
+            if isHovered, !isDragging {
                 Button(action: {
                     Diagnostics.log("行内播放按钮：\(song.positionText) 《\(song.title)》")
                     onPlay(song.id)
@@ -379,7 +391,7 @@ struct SongRowView: View {
             }
         }
         .padding(.vertical, 4)
-        .contentShape(Rectangle())
+        // 先记内容区的位置（不含左右留白），拖动卡片仍按内容宽度画
         .background(
             GeometryReader { geo in
                 Color.clear.preference(
@@ -388,8 +400,20 @@ struct SongRowView: View {
                 )
             }
         )
+        // 左右留白进到行内部：高亮背景才能一直铺到窗口两边，不留白边
+        .padding(.horizontal, 12)
+        .contentShape(Rectangle())
+        // 悬停高亮：整行垫一层玻璃（旧系统是淡色底）。用 background 而不是叠加
+        // 一块视图，行高与布局都不受影响。
+        .background {
+            HoverGlassBackground(
+                isActive: isHovered && !isDragging,
+                shape: RoundedRectangle(cornerRadius: 6)
+            )
+        }
+        .animation(.easeOut(duration: 0.12), value: isHovered)
         .opacity(isDragging ? 0.25 : 1)
-        .onHover { isHovering = $0 }
+        .onHover { onHoverChanged($0) }
         .onTapGesture(count: 2) {
             Diagnostics.log("双击行：\(song.positionText) 《\(song.title)》")
             onPlay(song.id)

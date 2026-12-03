@@ -53,3 +53,26 @@ struct GlassControlCluster<Content: View>: View {
         }
     }
 }
+
+/// 悬停时垫在内容后面的一层玻璃。
+///
+/// macOS 26 及以上是真正的液态玻璃；更早的系统没有这套材质，退成一层淡色底，
+/// 与改造前的悬停效果一致。两种情况下它都只是一个 background，不参与布局，
+/// 因此指针扫过时行高不会变、列表不会跟着上下跳。
+struct HoverGlassBackground<S: Shape>: View {
+    let isActive: Bool
+    let shape: S
+
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            if isActive {
+                shape
+                    .fill(.clear)
+                    .glassEffect(.regular, in: shape)
+                    .transition(.opacity)
+            }
+        } else {
+            shape.fill(Color.primary.opacity(isActive ? 0.07 : 0))
+        }
+    }
+}
