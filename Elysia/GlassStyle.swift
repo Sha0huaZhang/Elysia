@@ -76,3 +76,48 @@ struct HoverGlassBackground<S: Shape>: View {
         }
     }
 }
+
+// MARK: - 设置 / 关于 页的玻璃卡片
+
+/// 一组设置项的卡片：macOS 26+ 是液态玻璃，更早的系统仍用系统分组表单。
+///
+/// 只在 macOS 26+ 的布局里使用（见 SettingsView / AboutView 的两条分支）：
+/// 旧系统继续用 Form + .grouped，外观与改造前完全一致。
+struct GlassCard<Content: View>: View {
+    let title: LocalizedStringKey?
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let title {
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 4)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                content()
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16), fallback: Color(white: 0.969))
+        }
+    }
+}
+
+/// 设置 / 关于页在 macOS 26+ 上的页面底：铺 System Settings 那种浅灰底。
+///
+/// 不能铺白：玻璃压在纯白上几乎与背景同色，卡片会「消失」。用窗口底色也不行——
+/// macOS 27 起 `windowBackgroundColor` 就是纯白（实测 255）。`underPageBackgroundColor`
+/// 是内容区背后的那层浅灰（实测 246），玻璃卡片压在它上面呈现 232 并自带白边，
+/// 才看得出是一块玻璃。
+struct GlassPageBackground: View {
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            Color(nsColor: .underPageBackgroundColor)
+                .ignoresSafeArea()
+        } else {
+            Color.clear
+        }
+    }
+}

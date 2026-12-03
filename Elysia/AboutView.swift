@@ -13,53 +13,72 @@ struct AboutView: View {
     private static let licenseURL = URL(string: "https://github.com/Sha0huaZhang/Elysia/blob/main/LICENSE")!
 
     var body: some View {
-        Form {
-            Section("settings.about") {
-                HStack(alignment: .top, spacing: 14) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .frame(width: 64, height: 64)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Elysia")
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                        Text("settings.about.tagline")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
+        if #available(macOS 26.0, *) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    GlassCard(title: "settings.about") { aboutContent }
                 }
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
+            }
+            .scrollContentBackground(.hidden)
+        .background { GlassPageBackground() }
+        } else {
+            Form {
+                Section("settings.about") { aboutContent }
+            }
+            .formStyle(.grouped)
+        }
+    }
 
-                Text("settings.about.description")
+    @ViewBuilder
+    private var aboutContent: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Elysia")
+                    .font(.title3)
+                    .fontWeight(.semibold)
+                Text("settings.about.tagline")
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-                // 只显示版本号，不带构建号：界面上的版本一直是这样显示的，构建号留在
-                // 日志开头，用来分辨手上装的是哪一次构建
-                LabeledContent("settings.about.version") {
-                    Text(AppVersion.current)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
+            Spacer()
+        }
 
-                HStack(spacing: 14) {
-                    Link("settings.about.website", destination: Self.websiteURL)
-                    Link("settings.about.github", destination: Self.githubURL)
-                    Link("settings.about.license", destination: Self.licenseURL)
-                    Button("settings.about.openLog") {
-                        NSWorkspace.shared.open(Diagnostics.fileURL)
-                    }
-                }
+        Text("settings.about.description")
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
 
-                Text("settings.about.copyright")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        // 只显示版本号，不带构建号：界面上的版本一直是这样显示的，构建号留在
+        // 日志开头，用来分辨手上装的是哪一次构建
+        HStack(alignment: .firstTextBaseline) {
+            Text("settings.about.version")
+            Spacer(minLength: 12)
+            Text(AppVersion.current)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
+
+        HStack(spacing: 14) {
+            Link("settings.about.website", destination: Self.websiteURL)
+            Link("settings.about.github", destination: Self.githubURL)
+            Link("settings.about.license", destination: Self.licenseURL)
+            Button("settings.about.openLog") {
+                NSWorkspace.shared.open(Diagnostics.fileURL)
             }
         }
-        .formStyle(.grouped)
+
+        Text("settings.about.copyright")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 }

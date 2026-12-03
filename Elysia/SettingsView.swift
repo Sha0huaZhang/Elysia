@@ -17,92 +17,15 @@ struct SettingsView: View {
     @State private var isCheckingVersion = false
     @State private var versionOutcome: VersionCheck.Outcome? = nil
 
+    /// macOS 26+ 用玻璃卡片；更早的系统保持原来的分组表单，外观不变
     var body: some View {
-        Form {
-            Section("settings.language") {
-                Picker("settings.language", selection: $appLanguageRawValue) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.title).tag(language.rawValue)
-                    }
-                }
-                .labelsHidden()
-                .onChange(of: appLanguageRawValue) { newValue in
-                    (AppLanguage(rawValue: newValue) ?? .system).apply()
-                    isConfirmingRestart = true
-                }
-            }
-
-            Section("settings.library") {
-                LabeledContent("settings.songCount") {
-                    Text("\(songCount)")
-                        .foregroundStyle(.secondary)
-                }
-                LabeledContent("settings.lastRead") {
-                    Text(lastRefreshedText)
-                        .foregroundStyle(.secondary)
-                }
-                Text("settings.library.hint")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 8) {
-                    Button("settings.refresh", action: onRefresh)
-                        .keyboardShortcut("r", modifiers: .command)
-                        .disabled(isRefreshing)
-
-                    if isRefreshing {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text("settings.refreshing")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            Section("settings.order") {
-                LabeledContent("settings.order.current") {
-                    Text(isCustomOrder ? LocalizedStringKey("settings.order.custom") : LocalizedStringKey("settings.order.default"))
-                        .foregroundStyle(.secondary)
-                }
-                Text("settings.order.hint")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Button("settings.order.restore") {
-                    isConfirmingReset = true
-                }
-                .disabled(!isCustomOrder)
-            }
-
-            Section("settings.version") {
-                LabeledContent("settings.version.current") {
-                    // 只显示版本号。构建号（CFBundleVersion，打包时写成时间戳）不进界面，
-                    // 它用于内部辨认构建：见日志开头与「显示简介」。
-                    Text(AppVersion.current)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-
-                HStack(spacing: 8) {
-                    Button("settings.version.check", action: checkForUpdates)
-                        .disabled(isCheckingVersion)
-
-                    if isCheckingVersion {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text("settings.version.checking")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                versionStatus
+        Group {
+            if #available(macOS 26.0, *) {
+                glassLayout
+            } else {
+                formLayout
             }
         }
-        .formStyle(.grouped)
         .alert("settings.order.restore.title", isPresented: $isConfirmingReset) {
             Button("common.cancel", role: .cancel) {}
             Button("settings.order.restore.confirm", role: .destructive, action: onResetOrder)
@@ -116,6 +39,118 @@ struct SettingsView: View {
                 .keyboardShortcut(.defaultAction)
         } message: {
             Text("settings.language.restart.message")
+        }
+    }
+
+    private var glassLayout: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                GlassCard(title: "settings.language") { languageContent }
+                GlassCard(title: "settings.library") { libraryContent }
+                GlassCard(title: "settings.order") { orderContent }
+                GlassCard(title: "settings.version") { versionContent }
+            }
+            .frame(maxWidth: 640, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+        }
+        // 关掉滚动视图自带的底色，页面底色才铺得上去（玻璃需要背景衬托）
+        .scrollContentBackground(.hidden)
+        .background { GlassPageBackground() }
+    }
+
+    private var formLayout: some View {
+        Form {
+            Section("settings.language") { languageContent }
+            Section("settings.library") { libraryContent }
+            Section("settings.order") { orderContent }
+            Section("settings.version") { versionContent }
+        }
+        .formStyle(.grouped)
+    }
+
+    // MARK: 各组内容（两条布局共用，避免两份定义走样）
+
+    @ViewBuilder
+    private var languageContent: some View {
+        Picker("settings.language", selection: $appLanguageRawValue) {
+            ForEach(AppLanguage.allCases) { language in
+                Text(language.title).tag(language.rawValue)
+            }
+        }
+        .labelsHidden()
+        .onChange(of: appLanguageRawValue) { newValue in
+            (AppLanguage(rawValue: newValue) ?? .system).apply()
+            isConfirmingRestart = true
+        }
+    }
+
+    @ViewBuilder
+    private var libraryContent: some View {
+        valueRow("settings.songCount", Text("\(songCount)"))
+        valueRow("settings.lastRead", Text(lastRefreshedText))
+        Text("settings.library.hint")
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+        HStack(spacing: 8) {
+            Button("settings.refresh", action: onRefresh)
+                .keyboardShortcut("r", modifiers: .command)
+                .disabled(isRefreshing)
+
+            if isRefreshing {
+                ProgressView()
+                    .controlSize(.small)
+                Text("settings.refreshing")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var orderContent: some View {
+        valueRow("settings.order.current", Text(isCustomOrder ? "settings.order.custom" : "settings.order.default"))
+        Text("settings.order.hint")
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+        Button("settings.order.restore") {
+            isConfirmingReset = true
+        }
+        .disabled(!isCustomOrder)
+    }
+
+    @ViewBuilder
+    private var versionContent: some View {
+        valueRow("settings.version.current", Text(AppVersion.current).textSelection(.enabled))
+
+        HStack(spacing: 8) {
+            Button("settings.version.check", action: checkForUpdates)
+                .disabled(isCheckingVersion)
+
+            if isCheckingVersion {
+                ProgressView()
+                    .controlSize(.small)
+                Text("settings.version.checking")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+
+        versionStatus
+    }
+
+    /// 一行「标题 …… 值」。用 HStack 而不是 LabeledContent：后者在玻璃卡片这种
+    /// 非 Form 的容器里，值的对齐位置会跟着内容宽度漂，玻璃布局与表单布局对不上。
+    private func valueRow<Value: View>(_ title: LocalizedStringKey, _ value: Value) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+            Spacer(minLength: 12)
+            value.foregroundStyle(.secondary)
         }
     }
 
