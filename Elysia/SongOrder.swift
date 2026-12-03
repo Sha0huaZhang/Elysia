@@ -36,37 +36,43 @@ struct SongOrderStore {
 
     /// Applies the saved order to a freshly fetched library listing.
     ///
-    /// Songs the saved order does not mention are put back where the library has
-    /// them — directly after the nearest preceding song the user did arrange —
-    /// instead of being parked at the bottom of the list. The bottom is not where
-    /// the library puts a new song, so parking it there made 「下一首」 skip past
-    /// the song the library actually has in between.
+    /// 具体的补位规则见 `SongOrderMerge.apply(_:to:)`：保存的顺序里没有的曲目会回到
+    /// 资料库给它的位置，而不是被丢到列表末尾。
     func apply(to librarySongs: [Song]) -> [Song] {
         guard let savedIDs else { return librarySongs }
+        return SongOrderMerge.apply(savedIDs, to: librarySongs)
+    }
+}
 
-        var libraryByID: [String: Song] = [:]
-        libraryByID.reserveCapacity(librarySongs.count)
-        for song in librarySongs where libraryByID[song.id] == nil {
-            libraryByID[song.id] = song
+/// 把一份「曲目 ID 顺序表」套用到一份曲目列表上。
+///
+/// 自定义顺序与随机播放共用这一处规则：表里有的曲目按表排；表里没有的曲目放回
+/// 资料库给它的位置——紧跟在「它前面最近的一首表内曲目」之后，排在所有表内曲目
+/// 之前的则放在最前。列表末尾不是资料库给新歌的位置，把新歌堆在那里会让「下一首」
+/// 跳过资料库里实际夹在中间的那首。
+enum SongOrderMerge {
+    static func apply(_ order: [String], to songs: [Song]) -> [Song] {
+        var byID: [String: Song] = [:]
+        byID.reserveCapacity(songs.count)
+        for song in songs where byID[song.id] == nil {
+            byID[song.id] = song
         }
-        let savedSet = Set(savedIDs)
+        let orderSet = Set(order)
 
-        // 用户排列过的曲目，按保存的顺序；已从资料库移除的自然被丢掉
+        // 表里列出的曲目，按表的顺序；已从资料库移除的自然被丢掉
         var seen = Set<String>()
-        var ordered: [Song] = []
-        for id in savedIDs where seen.insert(id).inserted {
-            if let song = libraryByID[id] { ordered.append(song) }
+        var listed: [Song] = []
+        for id in order where seen.insert(id).inserted {
+            if let song = byID[id] { listed.append(song) }
         }
-        // 保存的顺序与资料库已经对不上时，直接退回资料库顺序
-        guard !ordered.isEmpty else { return librarySongs }
+        // 表与资料库已经对不上时，直接退回资料库顺序
+        guard !listed.isEmpty else { return songs }
 
-        // 保存顺序里没有的曲目：跟在「它前面最近的一首已排列曲目」之后；
-        // 排在所有已排列曲目之前的，放在列表最前
         var arrivals: [String: [Song]] = [:]
         var leading: [Song] = []
         var anchor: String? = nil
-        for song in librarySongs {
-            if savedSet.contains(song.id) {
+        for song in songs {
+            if orderSet.contains(song.id) {
                 anchor = song.id
             } else if let previousAnchor = anchor {
                 arrivals[previousAnchor, default: []].append(song)
@@ -76,12 +82,68 @@ struct SongOrderStore {
         }
 
         var result = leading
-        result.reserveCapacity(librarySongs.count)
-        for song in ordered {
+        result.reserveCapacity(songs.count)
+        for song in listed {
             result.append(song)
             result.append(contentsOf: arrivals[song.id] ?? [])
         }
         return result
+    }
+}
+
+// MARK: - 随机播放
+
+/// 随机播放的曲目表：开启时把当前列表整张排成随机顺序，之后一律照这张表播放。
+///
+/// 所以它不是「每首播完再随机挑一首」——那样每次都要重新抽签，上一首会抽到别的歌，
+/// 曲末接管与手动「下一首」也可能给出不同的结果。排定一张表之后，上一首就是表上的
+/// 前一首，整轮播放的顺序固定、可回看。
+struct ShuffleTable: Equatable {
+    /// 生成这张表用的种子，便于事后复现同一张表
+    let seed: UInt64
+    /// 排定的曲目 ID 顺序
+    let ids: [String]
+
+    func apply(to songs: [Song]) -> [Song] {
+        SongOrderMerge.apply(ids, to: songs)
+    }
+}
+
+enum ShuffleOrder {
+    /// 自带的生成器（SplitMix64）：同一颗种子永远得到同一张表，也不会去动系统全局
+    /// 随机源，因此结果只由这张表自己决定，便于核对。
+    struct Generator: RandomNumberGenerator {
+        private var state: UInt64
+
+        init(seed: UInt64) { state = seed }
+
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
+    }
+
+    /// 洗牌（Fisher–Yates）：每首都出现且只出现一次。
+    static func shuffledIDs(_ ids: [String], seed: UInt64) -> [String] {
+        guard ids.count > 1 else { return ids }
+        var generator = Generator(seed: seed)
+        var result = ids
+        for i in stride(from: result.count - 1, to: 0, by: -1) {
+            let j = Int.random(in: 0...i, using: &generator)
+            result.swapAt(i, j)
+        }
+        return result
+    }
+
+    /// 为一份曲目列表生成一张新表。
+    static func makeTable(
+        from songs: [Song],
+        seed: UInt64 = UInt64.random(in: UInt64.min...UInt64.max)
+    ) -> ShuffleTable {
+        ShuffleTable(seed: seed, ids: shuffledIDs(songs.map(\.id), seed: seed))
     }
 }
 

@@ -22,6 +22,8 @@
 
 /* Now playing */
 "player.notPlaying" = "Not playing";
+"player.shuffle.off" = "Shuffle: build a random play order for this list";
+"player.shuffle.on" = "Shuffle is on: playing in the built order — click for the list order";
 
 /* Song list */
 "songs.loading"        = "Loading songs from Apple Music…";

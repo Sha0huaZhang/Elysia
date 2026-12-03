@@ -278,7 +278,8 @@ struct SongDragCard: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+        // 拖动卡片浮在列表之上：macOS 26+ 用液态玻璃，旧系统仍是原来的毛玻璃
+        .glassSurface(in: RoundedRectangle(cornerRadius: 6), fallback: .regularMaterial)
         .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
     }
 }
@@ -371,7 +372,8 @@ struct SongRowView: View {
                         .font(.title2)
                         .frame(width: 36, height: 36)
                 }
-                .buttonStyle(.plain)
+                // 悬停出现的播放按钮：macOS 26+ 是液态玻璃按钮，旧系统保持无边框
+                .glassButtonStyle()
                 .contentShape(Rectangle())
             }
         }

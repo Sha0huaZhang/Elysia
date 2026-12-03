@@ -101,8 +101,19 @@ between, then let go.
 **Change the repeat mode** — use the playback-mode button at the top
 (off / repeat all / repeat one).
 
+**Shuffle** — the shuffle button at the top lays the current list (the whole
+library, or the playlist / album / artist you are in) out in a random order and
+plays through that order. It is not random on every track: previous / next and
+end-of-track follow the same fixed order, and the list itself shows it. Turn it
+off to go back to the normal order; turn it on again for a new order.
+
 **Change the language or restore the default song order** — open **Settings**
 in the sidebar and adjust it there.
+
+**Appearance** — on macOS 26 and later, Elysia's own surfaces (the playback
+buttons, the drag card, the search fields, the play button that appears on
+hover) use Liquid Glass. On earlier systems they fall back to the frosted-glass
+material used before.
 
 **Offline** — songs that have not been downloaded are greyed out and will not
 play; clicking one says why.
@@ -209,4 +220,9 @@ ln -s "$PWD/Scripts/elysiadmgrun" ~/.local/bin/elysiadmgrun
 ```
 
 The app icon is regenerated from a single source image with
-`Scripts/generate-appicon.py`.
+`Scripts/generate-appicon.py`, which fills the legacy `Assets.xcassets/AppIcon.appiconset`.
+macOS 26 and later read the Icon Composer bundle `Elysia/AppIcon.icon` instead; keep the
+same artwork in both places when the icon changes.
+
+UI surfaces use Liquid Glass on macOS 26 and later, and fall back to the previous
+material on older systems — the switch lives in `Elysia/GlassStyle.swift`.

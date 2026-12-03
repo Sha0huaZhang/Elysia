@@ -1,0 +1,22 @@
+{
+  "fill" : {
+    "automatic-gradient" : "extended-srgb:0.97255,0.69020,0.76863,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "art.png",
+          "name" : "art",
+          "position" : {
+            "scale" : 1.0,
+            "translation-in-points" : [ 0, 0 ]
+          }
+        }
+      ]
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
+  }
+}

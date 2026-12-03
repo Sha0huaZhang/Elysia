@@ -131,7 +131,8 @@ struct PlaylistSheet: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+        // 搜索框：macOS 26+ 用液态玻璃，旧系统仍是原来的淡灰底
+        .glassSurface(in: RoundedRectangle(cornerRadius: 6), fallback: .quaternary)
     }
 
     // MARK: 歌曲列表

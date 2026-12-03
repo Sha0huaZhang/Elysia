@@ -52,6 +52,8 @@ struct SidebarView: View {
                 Section {
                     ForEach(SidebarItem.allCases) { item in
                         Label(item.title, systemImage: item.systemImage)
+                            // 行间距：系统 .sidebar 的行高偏紧，这里上下各加一点
+                            .padding(.vertical, 4)
                             .tag(item)
                     }
                 }
@@ -96,9 +98,11 @@ struct SidebarView: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+        // 搜索框：macOS 26+ 用液态玻璃，旧系统仍是原来的淡灰底
+        .glassSurface(in: RoundedRectangle(cornerRadius: 6), fallback: .quaternary)
         .padding(.horizontal, 8)
         .padding(.top, 8)
-        .padding(.bottom, 4)
+        // 与下方栏目列表拉开一点距离，搜索框不再贴着第一行
+        .padding(.bottom, 8)
     }
 }

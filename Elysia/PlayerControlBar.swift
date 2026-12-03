@@ -5,6 +5,7 @@ import AppKit
 struct PlayerControlBar: View {
     let isPlaying: Bool
     let repeatMode: RepeatMode
+    let isShuffleOn: Bool
     let title: String?
     let artist: String?
     let artwork: NSImage?
@@ -18,6 +19,7 @@ struct PlayerControlBar: View {
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onToggleRepeat: () -> Void
+    let onToggleShuffle: () -> Void
     let onTogglePlayPause: () -> Void
     let onSeek: (Double) -> Void
     let onVolumeChange: (Double) -> Void
@@ -27,7 +29,7 @@ struct PlayerControlBar: View {
         // 左右两侧块等宽，中间的正在播放信息因此精确居中，且不会与两侧重叠
         HStack(spacing: 0) {
             transportControls
-                .frame(width: 190, alignment: .leading)
+                .frame(width: 200, alignment: .leading)
 
             NowPlayingInline(
                 title: title,
@@ -43,15 +45,29 @@ struct PlayerControlBar: View {
             .frame(maxWidth: 400)
 
             volumeControls
-                .frame(width: 190, alignment: .trailing)
+                .frame(width: 200, alignment: .trailing)
         }
         .padding(.horizontal, 20)
         // 略微加高：封面获得更大的上边距，内部内容仍整体垂直居中
         .frame(height: 66)
     }
 
+    /// 播放按钮组。macOS 26+ 让这组按钮浮在一块液态玻璃上，旧系统保持原样（无背景）。
     private var transportControls: some View {
-        HStack(spacing: 20) {
+        GlassControlCluster {
+            transportButtons
+        }
+    }
+
+    private var transportButtons: some View {
+        HStack(spacing: 16) {
+            Button(action: onToggleShuffle) {
+                Image(systemName: "shuffle")
+                    .foregroundColor(isShuffleOn ? .accentColor : .primary)
+            }
+            .buttonStyle(.plain)
+            .help(isShuffleOn ? String(localized: "player.shuffle.on") : String(localized: "player.shuffle.off"))
+
             Button(action: onPrevious) {
                 Image(systemName: "backward.fill")
             }

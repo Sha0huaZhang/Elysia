@@ -41,6 +41,10 @@ struct ContentView: View {
     @State private var hiddenArtistKeys: Set<String> = []
     /// 当前是否使用用户自定义排序
     @State private var isCustomOrder = false
+    /// 随机播放表；nil 表示按列表顺序播放
+    @State private var shuffleTable: ShuffleTable? = nil
+    /// 建表时所在的列表。换了列表就要重建，保证「在歌单里随机播放」只在歌单内随机。
+    @State private var shuffleScope: String? = nil
     /// 是否正在重新读取资料库
     @State private var isRefreshing = false
     /// 上次从 Apple Music 读取资料库的时间
@@ -160,6 +164,12 @@ struct ContentView: View {
             openedAlbumID = nil
             openedArtistID = nil
         }
+
+        // 换到别的列表（歌曲 / 歌单 / 专辑 / 歌手）后按新列表重排随机表，
+        // 这样在歌单里随机播放就只在这张歌单内随机，不会串到资料库的其他曲目
+        .onChange(of: listScope) { _ in
+            syncShuffleTableScope()
+        }
     }
 
     // MARK: - 侧边栏栏目对应的详情内容
@@ -241,8 +251,9 @@ struct ContentView: View {
             Divider()
             songList(
                 displayed: visibleSongs,
-                // 搜索结果只是原列表的视图，拖动会打乱真实顺序，因此搜索时禁用
-                isReorderEnabled: !isSearching,
+                // 搜索结果只是原列表的视图，拖动会打乱真实顺序，因此搜索时禁用；
+                // 随机播放期间显示的是随机表，拖动会与表冲突，同样禁用
+                isReorderEnabled: !isSearching && shuffleTable == nil,
                 onReorder: persistOrder
             )
         }
@@ -260,8 +271,9 @@ struct ContentView: View {
             Divider()
             songList(
                 displayed: visibleSongs,
-                // 歌单内也能拖动排序，拖完写回歌单本身（不碰资料库顺序）
-                isReorderEnabled: !isSearching,
+                // 歌单内也能拖动排序，拖完写回歌单本身（不碰资料库顺序）；
+                // 随机播放期间显示的是随机表，拖动会与表冲突，因此禁用
+                isReorderEnabled: !isSearching && shuffleTable == nil,
                 onReorder: persistPlaylistOrder
             )
         }
@@ -618,6 +630,7 @@ struct ContentView: View {
         PlayerControlBar(
             isPlaying: isPlaying,
             repeatMode: repeatMode,
+            isShuffleOn: shuffleTable != nil,
             title: nowPlayingTitle,
             artist: nowPlayingArtist,
             artwork: nowPlayingArtwork,
@@ -631,6 +644,7 @@ struct ContentView: View {
             onPrevious: { playOffset(-1) },
             onNext: { playOffset(1) },
             onToggleRepeat: { cycleRepeatMode() },
+            onToggleShuffle: { toggleShuffle() },
             onTogglePlayPause: { togglePlayPause() },
             onSeek: { seconds in
                 MusicData.seek(to: seconds)
@@ -1117,12 +1131,12 @@ struct ContentView: View {
     /// 当前是否在搜索
     private var isSearching: Bool { SongSearch.isActive(searchText) }
 
-    /// 当前详情页的曲目：「歌曲」页是资料库列表，进入歌单 / 专辑后是那个歌单 / 专辑的曲目。
+    /// 当前详情页的曲目，按 Elysia 自己的顺序（不含随机播放）。
     ///
     /// 显示、搜索、编号、以及「上一首 / 下一首」都以它为准，所以「看到的列表就是会播放
     /// 的顺序」。歌单里对不上资料库的曲目（已被删除、或读不出属性的坏条目）在这里就被
     /// 丢掉，编号因此始终连续。专辑的曲目也按 ID 从当前资料库里取，标题、下载状态跟着刷新。
-    private var activeSongs: [Song] {
+    private var orderedSongs: [Song] {
         if let artist = openedArtist {
             let index = Song.index(songs)
             return artist.songs.compactMap { index[$0.id] }
@@ -1133,6 +1147,61 @@ struct ContentView: View {
         }
         guard let playlist = openedPlaylist else { return songs }
         return playlist.resolvedSongs(in: Song.index(songs))
+    }
+
+    /// 实际使用的顺序：随机播放开启时套用随机表，否则就是 `orderedSongs`。
+    ///
+    /// 列表显示、上一首 / 下一首、曲末接管全都读这里，因此随机播放时它们看到的是
+    /// 同一张表——上一首就是表上的前一首，而不是重新抽一次签。
+    private var activeSongs: [Song] {
+        guard let shuffleTable else { return orderedSongs }
+        return shuffleTable.apply(to: orderedSongs)
+    }
+
+    /// 当前列表的身份：歌曲页、某个歌单、某张专辑或某位歌手。
+    ///
+    /// 随机表按它区分：换列表就重排，因此在歌单里随机播放只在歌单内随机。
+    private var listScope: String {
+        if let artist = openedArtist { return "artist:" + artist.id }
+        if let album = openedAlbum { return "album:" + album.id }
+        if let playlist = openedPlaylist { return "playlist:" + playlist.id.uuidString }
+        return "songs"
+    }
+
+    /// 日志里给当前列表起的名字
+    private var listScopeName: String {
+        if let artist = openedArtist { return "歌手《\(artist.name)》" }
+        if let album = openedAlbum { return "专辑《\(album.title)》" }
+        if let playlist = openedPlaylist { return "歌单《\(playlist.name)》" }
+        return "歌曲页"
+    }
+
+    /// 随机播放开关。
+    ///
+    /// 开启时把当前列表整张排成随机顺序（见 `ShuffleTable`），列表显示、上一首 / 下一首、
+    /// 曲末接管都照这张表走；关掉就回到原来的顺序，表也丢掉，下次开启重新排。
+    private func toggleShuffle() {
+        if let table = shuffleTable {
+            shuffleTable = nil
+            shuffleScope = nil
+            Diagnostics.log("关闭随机播放：\(listScopeName)恢复列表顺序（原表共 \(table.ids.count) 首）")
+            return
+        }
+        let table = ShuffleOrder.makeTable(from: orderedSongs)
+        shuffleTable = table
+        shuffleScope = listScope
+        Diagnostics.log("开启随机播放：\(listScopeName)共 \(table.ids.count) 首，种子 \(table.seed)")
+    }
+
+    /// 换了列表（歌曲 / 歌单 / 专辑 / 歌手）就按新列表重排一张表。
+    ///
+    /// 只重建表，不动正在播放的曲目：随机播放只是重新决定顺序，不该打断播放。
+    private func syncShuffleTableScope() {
+        guard shuffleTable != nil, listScope != shuffleScope else { return }
+        let table = ShuffleOrder.makeTable(from: orderedSongs)
+        shuffleTable = table
+        shuffleScope = listScope
+        Diagnostics.log("随机播放：换到\(listScopeName)，重新排表共 \(table.ids.count) 首，种子 \(table.seed)")
     }
 
     /// 列表实际显示的歌曲：搜索时是匹配结果，否则是完整列表

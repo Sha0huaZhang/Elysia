@@ -21,6 +21,8 @@
 
 /* 正在播放 */
 "player.notPlaying" = "未在播放";
+"player.shuffle.off" = "随机播放：把这个列表排成随机的顺序";
+"player.shuffle.on" = "随机播放已开启：按排好的顺序播放，点按恢复列表顺序";
 
 /* 歌曲列表 */
 "songs.loading"        = "正在从 Apple Music 获取歌曲…";
