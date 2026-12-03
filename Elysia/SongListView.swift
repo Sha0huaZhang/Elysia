@@ -372,8 +372,9 @@ struct SongRowView: View {
                         .font(.title2)
                         .frame(width: 36, height: 36)
                 }
-                // 悬停出现的播放按钮：macOS 26+ 是液态玻璃按钮，旧系统保持无边框
-                .glassButtonStyle()
+                // 保持无边框的三角号：不加玻璃、也不用 .glass 按钮样式——那两种都会
+                // 给按钮加上内边距，悬停时把行撑高，整个列表跟着上下跳。
+                .buttonStyle(.plain)
                 .contentShape(Rectangle())
             }
         }

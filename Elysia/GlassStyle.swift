@@ -33,16 +33,6 @@ extension View {
             background(fallback, in: shape)
         }
     }
-
-    /// 按钮的玻璃样式；旧系统保持 `.plain`，与改造前一致。
-    @ViewBuilder
-    func glassButtonStyle() -> some View {
-        if #available(macOS 26.0, *) {
-            buttonStyle(.glass)
-        } else {
-            buttonStyle(.plain)
-        }
-    }
 }
 
 /// 一组浮在玻璃上的控件（例如播放 / 上一首 / 下一首）。
