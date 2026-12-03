@@ -408,7 +408,7 @@ struct SongRowView: View {
         .background {
             HoverGlassBackground(
                 isActive: isHovered && !isDragging,
-                shape: RoundedRectangle(cornerRadius: 8)
+                shape: RoundedRectangle(cornerRadius: 6)
             )
         }
         .animation(.easeOut(duration: 0.12), value: isHovered)
