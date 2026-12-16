@@ -21,8 +21,10 @@
 
 /* 正在播放 */
 "player.notPlaying" = "未在播放";
-"player.shuffle.off" = "随机播放：把这个列表排成随机的顺序";
-"player.shuffle.on" = "随机播放已开启：按排好的顺序播放，点按恢复列表顺序";
+"player.mode.sequential" = "顺序播放：播到列表末尾停下（点按切换模式）";
+"player.mode.loop" = "列表循环：播到列表末尾回到开头（点按切换模式）";
+"player.mode.single" = "单曲循环：反复播这一首（点按切换模式）";
+"player.mode.shuffle" = "随机播放：把当前列表排成随机顺序，按这个顺序循环播放（点按切换模式）";
 
 /* 歌曲列表 */
 "songs.loading"        = "正在从 Apple Music 获取歌曲…";

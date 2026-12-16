@@ -3,7 +3,7 @@ import CoreGraphics
 
 // MARK: - 平台无关的数据模型
 //
-// Song / PlayerStatus / VolumeSync / RepeatMode 只依赖 Foundation，macOS 与 iOS 两份
+// Song / PlayerStatus / VolumeSync / PlaybackMode 只依赖 Foundation，macOS 与 iOS 两份
 // 实现共用，因此单独放在这里。取数据、控播放的那一层按平台各写一份（见 MusicData.swift
 // 与 MediaLibrary.swift），它们的类型名都叫 MusicData，上层代码一行都不用改。
 
@@ -156,9 +156,18 @@ enum VolumeSync {
 }
 
 // MARK: - 播放模式
-enum RepeatMode: String {
-    case off = "off"
-    case all = "all"
-    case one = "one"
+//
+// 控制条上只有一颗模式按钮，依次循环这四种。随机播放是其中之一，不是另开的开关：
+// 它把当前列表（歌曲页 / 正在看的歌单、专辑、歌手）整张排成随机顺序，之后
+// 「上一首 / 下一首」、曲末接管、列表显示都照这张表走，播到表尾回到表头。
+enum PlaybackMode: String, CaseIterable {
+    /// 顺序播放：播到列表末尾停下
+    case sequential = "off"
+    /// 列表循环：播到末尾回到列表开头
+    case loop = "all"
+    /// 单曲循环：反复播这一首
+    case single = "one"
+    /// 随机播放：整张列表排成随机顺序，按这个顺序循环播放
+    case shuffle = "shuffle"
 }
 

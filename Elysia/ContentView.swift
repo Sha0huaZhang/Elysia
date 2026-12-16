@@ -10,7 +10,8 @@ struct ContentView: View {
     @State private var isPlaying: Bool = false
     @State private var songs: [Song] = []
     @State private var isLoading = true
-    @State private var repeatMode: RepeatMode = .off
+    /// 播放模式：顺序播放 / 列表循环 / 单曲循环 / 随机播放，由控制条上那一颗按钮循环切换
+    @State private var playbackMode: PlaybackMode = .sequential
 
     /// 接管后的冷却截止时间。脚本是异步下发的，下一轮轮询可能还没看到效果而重复触发，
     /// 造成反复申请（实测出现同一首 0.07 秒内申请 5 次）。冷却可挡住这类重复。
@@ -629,8 +630,7 @@ struct ContentView: View {
     private var controlBar: some View {
         PlayerControlBar(
             isPlaying: isPlaying,
-            repeatMode: repeatMode,
-            isShuffleOn: shuffleTable != nil,
+            mode: playbackMode,
             title: nowPlayingTitle,
             artist: nowPlayingArtist,
             artwork: nowPlayingArtwork,
@@ -643,8 +643,7 @@ struct ContentView: View {
             dragVolumeValue: $dragVolumeValue,
             onPrevious: { playOffset(-1) },
             onNext: { playOffset(1) },
-            onToggleRepeat: { cycleRepeatMode() },
-            onToggleShuffle: { toggleShuffle() },
+            onCycleMode: { cyclePlaybackMode() },
             onTogglePlayPause: { togglePlayPause() },
             onSeek: { seconds in
                 MusicData.seek(to: seconds)
@@ -944,10 +943,10 @@ struct ContentView: View {
 
                 // 单曲循环不依赖歌单；列表循环 / 不循环必须能查到当前曲目才算得出下一首，
                 // 因此歌单尚未读完时要明确跳过（并记录），否则会静默失效、被 Music 队列接走。
-                let canAct = self.repeatMode == .one || self.activeSongs.contains { $0.id == status.persistentID }
+                let canAct = self.playbackMode == .single || self.activeSongs.contains { $0.id == status.persistentID }
                 let due = TrackEnd.shouldTakeOver(remaining: remaining, isPlaying: status.isPlaying)
                 if !inFlight, !cooling, let id = status.persistentID, canAct, due {
-                    Diagnostics.log("曲末接管：\(self.rowLabel(of: id)) \(self.name(of: id)) 模式=\(self.repeatMode.rawValue) 剩余=\(String(format: "%.1f", remaining ?? -1))s")
+                    Diagnostics.log("曲末接管：\(self.rowLabel(of: id)) \(self.name(of: id)) 模式=\(self.playbackMode.rawValue) 剩余=\(String(format: "%.1f", remaining ?? -1))s")
                     self.takeoverBlockedUntil = Date().addingTimeInterval(2.0)
                     self.handleTrackEnded(id)
                 } else if due {
@@ -1041,7 +1040,15 @@ struct ContentView: View {
         Task {
             let live = await MusicData.fetchCurrentTrackID()
             await MainActor.run {
-                let anchor = SongAdvance.fallbackAnchor(live: live, polled: stableTrackID)
+                // 等待期间若另一次按键已经申请了目标，就接着那个目标往后算。
+                // 连按时两次查询会同时落在同一首上，各算一步会得到同一个目标，
+                // 后一次等于白按——表现就是「按了两下只跳一首」。
+                if fromID == nil, let pending = pendingSongID {
+                    advance(offset: offset, anchorID: pending)
+                    return
+                }
+                let polled = stableTrackID ?? nowPlayingID
+                let anchor = SongAdvance.fallbackAnchor(live: live, polled: polled)
                 Diagnostics.log("按下 \(offset > 0 ? "下一首" : "上一首")：现场查询 = \(live.map { name(of: $0) } ?? "空")；稳定曲目 = \(stableTrackID.map { name(of: $0) } ?? "空")")
                 guard let anchor else {
                     // 两者都取不到（例如 AppleScript 偶发失败）时宁可不动作。
@@ -1076,7 +1083,7 @@ struct ContentView: View {
             anchorIndex: anchorIndex,
             count: activeSongs.count,
             offset: offset,
-            repeatAll: repeatMode == .all
+            repeatAll: isListLooping
         ) else {
             Diagnostics.log("advance 放弃：锚点 \(anchorIndex.map { "第\($0 + 1)行" } ?? "无") offset=\(offset) 不产生目标")
             return
@@ -1088,28 +1095,50 @@ struct ContentView: View {
         playSong(activeSongs[targetIndex].id)
     }
 
-    private func cycleRepeatMode() {
-        let previous = repeatMode
-        switch repeatMode {
-        case .off:  repeatMode = .all
-        case .all:  repeatMode = .one
-        case .one:  repeatMode = .off
+    /// 列表是否首尾相接：列表循环与随机播放都算（随机播放播到表尾也回到表头）
+    private var isListLooping: Bool {
+        playbackMode == .loop || playbackMode == .shuffle
+    }
+
+    /// 模式按钮：顺序播放 → 列表循环 → 单曲循环 → 随机播放 → 顺序播放
+    private func cyclePlaybackMode() {
+        let all = PlaybackMode.allCases
+        let next = all[(all.firstIndex(of: playbackMode)! + 1) % all.count]
+        setPlaybackMode(next)
+    }
+
+    /// 切换播放模式。进随机播放时给当前列表排一张随机表（见 ShuffleTable），
+    /// 离开时把表丢掉、回到列表原来的顺序；再次进入会重新排一次。
+    private func setPlaybackMode(_ mode: PlaybackMode) {
+        let previous = playbackMode
+        playbackMode = mode
+
+        if mode == .shuffle {
+            let table = ShuffleOrder.makeTable(from: orderedSongs)
+            shuffleTable = table
+            shuffleScope = listScope
+            Diagnostics.log("随机播放：\(listScopeName)共 \(table.ids.count) 首，种子 \(table.seed)")
+        } else if let table = shuffleTable {
+            shuffleTable = nil
+            shuffleScope = nil
+            Diagnostics.log("关闭随机播放：\(listScopeName)恢复列表顺序（原表共 \(table.ids.count) 首）")
         }
-        Diagnostics.log("点击循环按钮：\(previous.rawValue) -> \(repeatMode.rawValue)")
+        Diagnostics.log("点击模式按钮：\(previous.rawValue) -> \(playbackMode.rawValue)")
     }
 
     /// 曲末接管：按当前模式决定下一步。
     ///
     /// 单曲循环用「把播放头绕回开头」（`play` 同一首是空操作，不会重新开始）；
-    /// 其余两种模式申请目标曲目。
+    /// 列表循环与随机播放申请目标曲目（随机播放按随机表走，表尾回到表头）；
+    /// 顺序播放只往后一格，到列表末尾就停下。
     private func handleTrackEnded(_ id: String) {
-        switch repeatMode {
-        case .one:
+        switch playbackMode {
+        case .single:
             // 单曲循环不需要歌单，因此启动后资料库尚未读完时也能正常工作
             MusicData.restartCurrentTrack()
-        case .all:
+        case .loop, .shuffle:
             playOffset(1, fromID: id)
-        case .off:
+        case .sequential:
             guard let index = activeSongs.firstIndex(where: { $0.id == id }) else { return }
             if index + 1 < activeSongs.count {
                 playSong(activeSongs[index + 1].id)
@@ -1176,28 +1205,11 @@ struct ContentView: View {
         return "歌曲页"
     }
 
-    /// 随机播放开关。
-    ///
-    /// 开启时把当前列表整张排成随机顺序（见 `ShuffleTable`），列表显示、上一首 / 下一首、
-    /// 曲末接管都照这张表走；关掉就回到原来的顺序，表也丢掉，下次开启重新排。
-    private func toggleShuffle() {
-        if let table = shuffleTable {
-            shuffleTable = nil
-            shuffleScope = nil
-            Diagnostics.log("关闭随机播放：\(listScopeName)恢复列表顺序（原表共 \(table.ids.count) 首）")
-            return
-        }
-        let table = ShuffleOrder.makeTable(from: orderedSongs)
-        shuffleTable = table
-        shuffleScope = listScope
-        Diagnostics.log("开启随机播放：\(listScopeName)共 \(table.ids.count) 首，种子 \(table.seed)")
-    }
-
     /// 换了列表（歌曲 / 歌单 / 专辑 / 歌手）就按新列表重排一张表。
     ///
     /// 只重建表，不动正在播放的曲目：随机播放只是重新决定顺序，不该打断播放。
     private func syncShuffleTableScope() {
-        guard shuffleTable != nil, listScope != shuffleScope else { return }
+        guard playbackMode == .shuffle, listScope != shuffleScope else { return }
         let table = ShuffleOrder.makeTable(from: orderedSongs)
         shuffleTable = table
         shuffleScope = listScope

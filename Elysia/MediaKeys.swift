@@ -16,6 +16,12 @@ import MediaPlayer
 // 展示当前曲目的 app 而言是合理的；Elysia 退出后该位置自动交还 Apple Music。
 enum MediaKeys {
 
+    /// 是否已经注册过。
+    ///
+    /// `addTarget(handler:)` 是叠加的：注册两次，一次按键就会触发两次。SwiftUI 的 `.task`
+    /// 在视图身份变化时会重跑，因此这里自己兜住，只注册一次，免得一次 F9 连跳两首。
+    private static var installed = false
+
     /// 注册媒体键处理，并认领「正在播放」位置。
     ///
     /// - Parameters:
@@ -27,29 +33,37 @@ enum MediaKeys {
         onNext: @escaping () -> Void,
         onTogglePlayPause: @escaping () -> Void
     ) {
+        guard !installed else { return }
+        installed = true
+
         let center = MPRemoteCommandCenter.shared()
 
         // 返回 .success 表示已处理；系统据此不再把该键交给其它 app。
         // 回调可能来自任意线程，统一切回主线程，与按钮点击的上下文一致。
-        func onMain(_ action: @escaping () -> Void) -> (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+        func onMain(_ name: String, _ action: @escaping () -> Void) -> (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
             { _ in
-                DispatchQueue.main.async { action() }
+                DispatchQueue.main.async {
+                    // 记下来：日志里有「媒体键」而后面没有动作，说明是 Elysia 自己算不出目标；
+                    // 连这条都没有，说明键根本没路由到 Elysia（被别的 app 或系统接管了）。
+                    Diagnostics.log("媒体键：\(name)")
+                    action()
+                }
                 return .success
             }
         }
 
         center.previousTrackCommand.isEnabled = true
-        center.previousTrackCommand.addTarget(handler: onMain(onPrevious))
+        center.previousTrackCommand.addTarget(handler: onMain("上一首", onPrevious))
 
         center.nextTrackCommand.isEnabled = true
-        center.nextTrackCommand.addTarget(handler: onMain(onNext))
+        center.nextTrackCommand.addTarget(handler: onMain("下一首", onNext))
 
         center.togglePlayPauseCommand.isEnabled = true
-        center.togglePlayPauseCommand.addTarget(handler: onMain(onTogglePlayPause))
+        center.togglePlayPauseCommand.addTarget(handler: onMain("播放/暂停", onTogglePlayPause))
         center.playCommand.isEnabled = true
-        center.playCommand.addTarget(handler: onMain(onTogglePlayPause))
+        center.playCommand.addTarget(handler: onMain("播放", onTogglePlayPause))
         center.pauseCommand.isEnabled = true
-        center.pauseCommand.addTarget(handler: onMain(onTogglePlayPause))
+        center.pauseCommand.addTarget(handler: onMain("暂停", onTogglePlayPause))
 
         // 认领「正在播放」位置。曲目信息由 update 填充。
         MPNowPlayingInfoCenter.default().playbackState = .paused
@@ -65,11 +79,11 @@ enum MediaKeys {
         isPlaying: Bool
     ) {
         let center = MPNowPlayingInfoCenter.default()
-        guard let title else {
-            center.nowPlayingInfo = nil
-            center.playbackState = .stopped
-            return
-        }
+        // 读不到曲名时（切歌过渡、AppleScript 偶发失败）**保留上一次的曲目信息**。
+        // 早先这里会把 nowPlayingInfo 清空、状态置为 stopped，等于主动放弃「正在播放」
+        // 这个位置：系统随即把媒体键路由回 Apple Music，F7/F9 就按在 Music 上了
+        // ——表现就是「F9 经常失灵」，而且日志里连一条按键记录都没有。
+        guard let title else { return }
 
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,

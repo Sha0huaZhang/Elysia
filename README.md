@@ -98,14 +98,15 @@ developer. Either workaround is fine:
 **Reorder songs** — drag a song between the two songs you want it to sit
 between, then let go.
 
-**Change the repeat mode** — use the playback-mode button at the top
-(off / repeat all / repeat one).
+**Change the playback mode** — use the playback-mode button at the top; it
+cycles through play in order / repeat the list / repeat one / shuffle.
 
-**Shuffle** — the shuffle button at the top lays the current list (the whole
-library, or the playlist / album / artist you are in) out in a random order and
-plays through that order. It is not random on every track: previous / next and
-end-of-track follow the same fixed order, and the list itself shows it. Turn it
-off to go back to the normal order; turn it on again for a new order.
+**Shuffle** is one of those modes: switching to it lays the current list (the
+whole library, or the playlist / album / artist you are in) out in a random
+order and loops through that order. It is not random on every track: previous /
+next and end-of-track follow the same fixed order, and the list itself shows
+it. Switch to another mode to go back to the normal order; switch to shuffle
+again for a new order.
 
 **Change the language or restore the default song order** — open **Settings**
 in the sidebar and adjust it there.

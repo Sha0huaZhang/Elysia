@@ -171,12 +171,22 @@ enum MusicData {
         player.nowPlayingItem.map { identifier(of: $0) }
     }
 
-    /// 设置循环模式（对应界面上那颗播放模式按钮）
-    static func setRepeat(_ mode: RepeatMode) {
+    /// 设置播放模式（对应界面上那颗播放模式按钮）
+    static func setRepeat(_ mode: PlaybackMode) {
         switch mode {
-        case .off: player.repeatMode = .none
-        case .all: player.repeatMode = .all
-        case .one: player.repeatMode = .one
+        case .sequential:
+            player.shuffleMode = .off
+            player.repeatMode = .none
+        case .loop:
+            player.shuffleMode = .off
+            player.repeatMode = .all
+        case .single:
+            player.shuffleMode = .off
+            player.repeatMode = .one
+        case .shuffle:
+            // iOS 这边的随机交给系统播放器：整张列表按随机顺序播，并循环
+            player.shuffleMode = .songs
+            player.repeatMode = .all
         }
     }
 

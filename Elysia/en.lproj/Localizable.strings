@@ -22,8 +22,10 @@
 
 /* Now playing */
 "player.notPlaying" = "Not playing";
-"player.shuffle.off" = "Shuffle: build a random play order for this list";
-"player.shuffle.on" = "Shuffle is on: playing in the built order — click for the list order";
+"player.mode.sequential" = "Play in order: stops at the end of the list (click to change mode)";
+"player.mode.loop" = "Repeat the list: back to the top after the last song (click to change mode)";
+"player.mode.single" = "Repeat one: play this song over and over (click to change mode)";
+"player.mode.shuffle" = "Shuffle: lay this list out in a random order and loop through it (click to change mode)";
 
 /* Song list */
 "songs.loading"        = "Loading songs from Apple Music…";

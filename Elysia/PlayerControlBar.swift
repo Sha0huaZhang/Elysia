@@ -4,8 +4,7 @@ import AppKit
 // MARK: - 顶部控制条
 struct PlayerControlBar: View {
     let isPlaying: Bool
-    let repeatMode: RepeatMode
-    let isShuffleOn: Bool
+    let mode: PlaybackMode
     let title: String?
     let artist: String?
     let artwork: NSImage?
@@ -18,8 +17,7 @@ struct PlayerControlBar: View {
     @Binding var dragVolumeValue: Double
     let onPrevious: () -> Void
     let onNext: () -> Void
-    let onToggleRepeat: () -> Void
-    let onToggleShuffle: () -> Void
+    let onCycleMode: () -> Void
     let onTogglePlayPause: () -> Void
     let onSeek: (Double) -> Void
     let onVolumeChange: (Double) -> Void
@@ -61,13 +59,6 @@ struct PlayerControlBar: View {
 
     private var transportButtons: some View {
         HStack(spacing: 16) {
-            Button(action: onToggleShuffle) {
-                Image(systemName: "shuffle")
-                    .foregroundColor(isShuffleOn ? .accentColor : .primary)
-            }
-            .buttonStyle(.plain)
-            .help(isShuffleOn ? String(localized: "player.shuffle.on") : String(localized: "player.shuffle.off"))
-
             Button(action: onPrevious) {
                 Image(systemName: "backward.fill")
             }
@@ -84,13 +75,25 @@ struct PlayerControlBar: View {
             }
             .buttonStyle(.plain)
 
-            Button(action: onToggleRepeat) {
-                Image(systemName: repeatIcon)
-                    .foregroundColor(repeatMode == .off ? .primary : .accentColor)
+            // 播放模式：顺序播放 / 列表循环 / 单曲循环 / 随机播放，一颗按钮依次切换
+            Button(action: onCycleMode) {
+                Image(systemName: modeIcon)
+                    .foregroundColor(mode == .sequential ? .primary : .accentColor)
             }
             .buttonStyle(.plain)
+            .help(modeHelp)
         }
         .font(.title3)
+    }
+
+    /// 悬停提示：说明当前是什么模式、点一下会换到哪个
+    private var modeHelp: String {
+        switch mode {
+        case .sequential: return String(localized: "player.mode.sequential")
+        case .loop:       return String(localized: "player.mode.loop")
+        case .single:     return String(localized: "player.mode.single")
+        case .shuffle:    return String(localized: "player.mode.shuffle")
+        }
     }
 
     private var volumeControls: some View {
@@ -131,11 +134,11 @@ struct PlayerControlBar: View {
         }
     }
 
-    private var repeatIcon: String {
-        switch repeatMode {
-        case .off:  return "repeat"
-        case .all:  return "repeat"
-        case .one:  return "repeat.1"
+    private var modeIcon: String {
+        switch mode {
+        case .sequential, .loop: return "repeat"
+        case .single:            return "repeat.1"
+        case .shuffle:           return "shuffle"
         }
     }
 
