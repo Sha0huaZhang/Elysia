@@ -252,9 +252,8 @@ struct ContentView: View {
             Divider()
             songList(
                 displayed: visibleSongs,
-                // 搜索结果只是原列表的视图，拖动会打乱真实顺序，因此搜索时禁用；
-                // 随机播放期间显示的是随机表，拖动会与表冲突，同样禁用
-                isReorderEnabled: !isSearching && shuffleTable == nil,
+                // 搜索结果只是原列表的视图，拖动会打乱真实顺序，因此搜索时禁用
+                isReorderEnabled: !isSearching,
                 onReorder: persistOrder
             )
         }
@@ -272,9 +271,8 @@ struct ContentView: View {
             Divider()
             songList(
                 displayed: visibleSongs,
-                // 歌单内也能拖动排序，拖完写回歌单本身（不碰资料库顺序）；
-                // 随机播放期间显示的是随机表，拖动会与表冲突，因此禁用
-                isReorderEnabled: !isSearching && shuffleTable == nil,
+                // 歌单内也能拖动排序，拖完写回歌单本身（不碰资料库顺序）
+                isReorderEnabled: !isSearching,
                 onReorder: persistPlaylistOrder
             )
         }
@@ -833,6 +831,12 @@ struct ContentView: View {
                     isPlaying: status.isPlaying
                 )
 
+                // 换曲会让 Apple Music 重新成为「正在播放」的 app（见 reclaimNowPlaying），
+                // 媒体键随之改路由到它；这里把位置抢回来
+                if trackChanged, status.persistentID != nil {
+                    MediaKeys.reclaimNowPlaying()
+                }
+
                 // 用户请求的目标一旦被 Apple Music 采纳，锚点就完成使命；迟迟等不到
                 // 则超时放弃，免得锚点永久停在一首已被跳过的歌上。
                 if let pending = self.pendingSongID {
@@ -920,6 +924,8 @@ struct ContentView: View {
                         if self.stableTrackID != id {
                             self.stableTrackID = id
                             Diagnostics.log("曲目稳定 = \(self.rowLabel(of: id)) \(self.name(of: id))")
+                            // 再认领一次：Apple Music 换曲时的 停止→播放 可能比上一轮轮询晚到
+                            MediaKeys.reclaimNowPlaying()
                         }
                     } else {
                         if self.stableTrackID != id {
@@ -1108,7 +1114,7 @@ struct ContentView: View {
     }
 
     /// 切换播放模式。进随机播放时给当前列表排一张随机表（见 ShuffleTable），
-    /// 离开时把表丢掉、回到列表原来的顺序；再次进入会重新排一次。
+    /// 离开时把表丢掉；再次进入会重新排一次。界面列表始终按 `orderedSongs` 显示。
     private func setPlaybackMode(_ mode: PlaybackMode) {
         let previous = playbackMode
         playbackMode = mode
@@ -1121,7 +1127,7 @@ struct ContentView: View {
         } else if let table = shuffleTable {
             shuffleTable = nil
             shuffleScope = nil
-            Diagnostics.log("关闭随机播放：\(listScopeName)恢复列表顺序（原表共 \(table.ids.count) 首）")
+            Diagnostics.log("关闭随机播放：\(listScopeName)恢复列表顺序，随机表已清除（原表共 \(table.ids.count) 首）")
         }
         Diagnostics.log("点击模式按钮：\(previous.rawValue) -> \(playbackMode.rawValue)")
     }
@@ -1162,9 +1168,10 @@ struct ContentView: View {
 
     /// 当前详情页的曲目，按 Elysia 自己的顺序（不含随机播放）。
     ///
-    /// 显示、搜索、编号、以及「上一首 / 下一首」都以它为准，所以「看到的列表就是会播放
-    /// 的顺序」。歌单里对不上资料库的曲目（已被删除、或读不出属性的坏条目）在这里就被
-    /// 丢掉，编号因此始终连续。专辑的曲目也按 ID 从当前资料库里取，标题、下载状态跟着刷新。
+    /// 列表显示、搜索、编号都以它为准。未开随机播放时它也就是播放顺序；开随机播放时
+    /// 界面仍显示它，播放另行套随机表（见 `activeSongs`）。歌单里对不上资料库的曲目
+    /// （已被删除、或读不出属性的坏条目）在这里就被丢掉，编号因此始终连续。专辑的曲目
+    /// 也按 ID 从当前资料库里取，标题、下载状态跟着刷新。
     private var orderedSongs: [Song] {
         if let artist = openedArtist {
             let index = Song.index(songs)
@@ -1178,10 +1185,10 @@ struct ContentView: View {
         return playlist.resolvedSongs(in: Song.index(songs))
     }
 
-    /// 实际使用的顺序：随机播放开启时套用随机表，否则就是 `orderedSongs`。
+    /// 播放实际使用的顺序：随机播放开启时套用随机表，否则就是 `orderedSongs`。
     ///
-    /// 列表显示、上一首 / 下一首、曲末接管全都读这里，因此随机播放时它们看到的是
-    /// 同一张表——上一首就是表上的前一首，而不是重新抽一次签。
+    /// 只给播放逻辑用（上一首 / 下一首、曲末接管、日志里的曲名），界面显示的仍是
+    /// `orderedSongs`——随机表只留在程序里，用户看到的列表不跟着变。
     private var activeSongs: [Song] {
         guard let shuffleTable else { return orderedSongs }
         return shuffleTable.apply(to: orderedSongs)
@@ -1216,9 +1223,10 @@ struct ContentView: View {
         Diagnostics.log("随机播放：换到\(listScopeName)，重新排表共 \(table.ids.count) 首，种子 \(table.seed)")
     }
 
-    /// 列表实际显示的歌曲：搜索时是匹配结果，否则是完整列表
+    /// 列表实际显示的歌曲：始终是 `orderedSongs` 的顺序（随机播放不改界面），
+    /// 搜索时再筛一遍。随机表只在程序内部决定播放的先后。
     private var visibleSongs: [Song] {
-        SongSearch.filter(activeSongs, query: searchText)
+        SongSearch.filter(orderedSongs, query: searchText)
     }
 
     /// 拖动排序后保存新的顺序

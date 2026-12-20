@@ -22,6 +22,9 @@ enum MediaKeys {
     /// 在视图身份变化时会重跑，因此这里自己兜住，只注册一次，免得一次 F9 连跳两首。
     private static var installed = false
 
+    /// 最近一次发布的播放状态（Elysia 自己这边）。
+    private static var publishedPlaying = false
+
     /// 注册媒体键处理，并认领「正在播放」位置。
     ///
     /// - Parameters:
@@ -67,6 +70,7 @@ enum MediaKeys {
 
         // 认领「正在播放」位置。曲目信息由 update 填充。
         MPNowPlayingInfoCenter.default().playbackState = .paused
+        publishedPlaying = false
         Diagnostics.log("媒体键已注册，并认领「正在播放」位置")
     }
 
@@ -95,5 +99,24 @@ enum MediaKeys {
 
         center.nowPlayingInfo = info
         center.playbackState = isPlaying ? .playing : .paused
+        publishedPlaying = isPlaying
+    }
+
+    /// 把「正在播放」的位置从别的 app（通常是 Apple Music）手里抢回来。
+    ///
+    /// mediaremoted 把媒体键路由给最近一次「变为播放中」的那个 app。Apple Music 每换一曲
+    /// 都要走一遍 停止 → 播放，于是它排到了最前面、把 Elysia 挤掉——表现就是第一下 F7/F9
+    /// 好使，之后按下去全落在了 Apple Music 上（mediaremoted 日志里 activePlayerPath 从
+    /// Elysia 换回了 Music，按键也不再送到这里）。
+    ///
+    /// 把 playbackState 重走一遍 暂停 → 播放，它就会把位置还回来。必须真的发生状态变化：
+    /// 原样再写一次 playing 是空操作（实测 mediaremoted 根本不收），两次赋值要连着写，
+    /// 它会当成两次变更在同一毫秒收下。
+    static func reclaimNowPlaying() {
+        guard publishedPlaying else { return }
+        let center = MPNowPlayingInfoCenter.default()
+        center.playbackState = .paused
+        center.playbackState = .playing
+        Diagnostics.log("重新认领「正在播放」位置")
     }
 }

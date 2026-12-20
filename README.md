@@ -104,9 +104,10 @@ cycles through play in order / repeat the list / repeat one / shuffle.
 **Shuffle** is one of those modes: switching to it lays the current list (the
 whole library, or the playlist / album / artist you are in) out in a random
 order and loops through that order. It is not random on every track: previous /
-next and end-of-track follow the same fixed order, and the list itself shows
-it. Switch to another mode to go back to the normal order; switch to shuffle
-again for a new order.
+next and end-of-track follow the same fixed order. That order is kept inside
+the app only — the list on screen stays in its normal order. Switch to another
+mode to drop the order and go back to the list order; switch to shuffle again
+for a new one.
 
 **Change the language or restore the default song order** — open **Settings**
 in the sidebar and adjust it there.
