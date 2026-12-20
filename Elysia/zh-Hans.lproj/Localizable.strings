@@ -158,6 +158,9 @@
 "settings.version.available"       = "有新版本 %@。";
 "settings.version.guide"           = "前往下载页获取新版 .dmg，退出 Elysia 后打开 DMG，把 Elysia 拖到「应用程序」并替换旧版本。";
 "settings.version.download"        = "前往下载页";
+"settings.version.guide.cask"    = "这个副本是用 Homebrew Cask 安装的，更新请在终端运行：";
+"settings.version.copy"          = "复制命令";
+"settings.version.copied"        = "已复制";
 "settings.version.failed"          = "无法连接 GitHub，请检查网络后重试。";
 
 /* 首次启动提示 */

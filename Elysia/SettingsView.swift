@@ -16,6 +16,8 @@ struct SettingsView: View {
 
     @State private var isCheckingVersion = false
     @State private var versionOutcome: VersionCheck.Outcome? = nil
+    /// 升级命令是否刚被复制（按钮临时显示「已复制」）
+    @State private var didCopyUpgradeCommand = false
 
     /// macOS 26+ 用玻璃卡片；更早的系统保持原来的分组表单，外观不变
     var body: some View {
@@ -176,12 +178,39 @@ struct SettingsView: View {
                     }
                     .font(.callout)
                     .fontWeight(.semibold)
-                    Text("settings.version.guide")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button("settings.version.download") {
-                        NSWorkspace.shared.open(UpdateChecker.downloadPage)
+
+                    if HomebrewCask.isInstalled {
+                        // Homebrew Cask 装的副本：用 brew 更新，别让用户去拖 DMG
+                        Text("settings.version.guide.cask")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        HStack(spacing: 8) {
+                            Text(verbatim: HomebrewCask.upgradeCommand)
+                                .font(.system(.callout, design: .monospaced))
+                                .textSelection(.enabled)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(
+                                    Color(nsColor: .controlBackgroundColor),
+                                    in: RoundedRectangle(cornerRadius: 6)
+                                )
+
+                            Button(didCopyUpgradeCommand ? "settings.version.copied" : "settings.version.copy") {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(HomebrewCask.upgradeCommand, forType: .string)
+                                didCopyUpgradeCommand = true
+                            }
+                        }
+                    } else {
+                        Text("settings.version.guide")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("settings.version.download") {
+                            NSWorkspace.shared.open(UpdateChecker.downloadPage)
+                        }
                     }
                 }
 
@@ -196,6 +225,7 @@ struct SettingsView: View {
     private func checkForUpdates() {
         isCheckingVersion = true
         versionOutcome = nil
+        didCopyUpgradeCommand = false
         Task {
             let tag = try? await UpdateChecker.latestTag()
             await MainActor.run {

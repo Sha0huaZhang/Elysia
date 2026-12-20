@@ -85,6 +85,40 @@ enum VersionCheck {
     }
 }
 
+// MARK: - Homebrew Cask 安装的副本
+//
+// Homebrew Cask 装的副本应该用 `brew upgrade --cask` 更新，而不是让用户去下载页拖
+// DMG —— 那样会把 brew 管理的副本覆盖掉，brew 的记录与实际版本就对不上了。
+//
+// 判断方式：`Caskroom/<token>/<当前版本>` 目录存在。用 DMG 覆盖安装后版本号对不上，
+// 就按手动安装（DMG）处理，给下载页的指引。
+enum HomebrewCask {
+    static let token = "elysia"
+
+    static var isInstalled: Bool {
+        caskroomDirectory(for: AppVersion.current) != nil
+    }
+
+    static var upgradeCommand: String { "brew upgrade --cask \(token)" }
+
+    private static let defaultPrefixes = ["/opt/homebrew", "/usr/local"]
+
+    /// `prefixes` is a parameter only so the lookup can be tested on a temp tree.
+    static func caskroomDirectory(
+        for version: String,
+        prefixes: [String] = defaultPrefixes
+    ) -> URL? {
+        for prefix in prefixes {
+            let dir = URL(fileURLWithPath: prefix)
+                .appendingPathComponent("Caskroom")
+                .appendingPathComponent(token)
+                .appendingPathComponent(version)
+            if FileManager.default.fileExists(atPath: dir.path) { return dir }
+        }
+        return nil
+    }
+}
+
 // MARK: - 查询最新版本
 enum UpdateChecker {
     /// 官方下载页
