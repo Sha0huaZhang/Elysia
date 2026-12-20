@@ -177,7 +177,7 @@
             font-weight: bold;
         }
 
-        /* 行内代码（如 Elysia-1.5.3.dmg）整体不拆分：一行放不下时整块挪到下一行，
+        /* 行内代码（如 Elysia-1.5.7.dmg）整体不拆分：一行放不下时整块挪到下一行，
            而不是在「.」处断成两半。只有单块长过一整行时才允许断开，避免溢出。 */
         code {
             white-space: nowrap;
@@ -648,12 +648,12 @@
     <h2 class="download-heading" data-lang="en">Download</h2>
     <h2 class="download-heading" data-lang="zh">下载</h2>
 
-    <a href="https://github.com/Sha0huaZhang/Elysia/releases/latest/download/Elysia-1.5.3.dmg" class="download-card">
+    <a href="https://github.com/Sha0huaZhang/Elysia/releases/latest/download/Elysia-1.5.7.dmg" class="download-card">
         <img src="../images/logo1.jpg" alt="" class="download-card-icon">
         <span class="download-card-text">
-            <span class="download-card-name">Elysia-1.5.3.dmg</span>
-            <span class="download-card-size" data-lang="en">3.38 MB · click to download</span>
-            <span class="download-card-size" data-lang="zh">3.38 MB · 点击下载</span>
+            <span class="download-card-name">Elysia-1.5.7.dmg</span>
+            <span class="download-card-size" data-lang="en">7.0 MB · click to download</span>
+            <span class="download-card-size" data-lang="zh">7.0 MB · 点击下载</span>
         </span>
     </a>
 
@@ -675,12 +675,12 @@
             <div class="install-text">
 
         <ol style="font-size: 1.1rem; line-height: 1.8; opacity: 0.9; padding-left: 1.2em;" data-lang="en">
-            <li>Download <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.3.dmg</code> with the button above. <span style="opacity: 0.85;">(this .dmg is a universal build for both Intel Mac and Apple Silicon Mac.)</span></li>
+            <li>Download <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.7.dmg</code> with the button above. <span style="opacity: 0.85;">(this .dmg is a universal build for both Intel Mac and Apple Silicon Mac.)</span></li>
             <li>Open the DMG and drag <strong>Elysia</strong> onto the <strong>Applications</strong> shortcut.</li>
             <li>Launch Elysia and allow it to control <strong>Music</strong> when macOS asks.</li>
         </ol>
         <ol style="font-size: 1.1rem; line-height: 1.8; opacity: 0.9; padding-left: 1.2em;" data-lang="zh">
-            <li>点击上方按钮下载 <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.3.dmg</code>。<span style="opacity: 0.85;">（此 .dmg 为 Intel Mac 和 Apple Silicon Mac 通用版本）</span></li>
+            <li>点击上方按钮下载 <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.7.dmg</code>。<span style="opacity: 0.85;">（此 .dmg 为 Intel Mac 和 Apple Silicon Mac 通用版本）</span></li>
             <li>打开 DMG，把 <strong>Elysia</strong> 拖到 <strong>Applications</strong> 快捷方式上。</li>
             <li>启动 Elysia，macOS 询问时允许它控制<strong>「音乐」</strong>。</li>
         </ol>
@@ -704,6 +704,32 @@
             <pre><span class="code-dollar">$</span> xattr -dr com.apple.quarantine /Applications/Elysia.app</pre>
         </div>
 
+        <h3 style="font-size: 1.4rem; margin-top: 30px;" data-lang="en">Homebrew</h3>
+        <h3 style="font-size: 1.4rem; margin-top: 30px;" data-lang="zh">Homebrew</h3>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="en">
+            Or install with Homebrew Cask. Homebrew 7 only loads a third-party tap after it is trusted, so trust the tap first:
+        </p>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="zh">
+            也可以用 Homebrew Cask 安装。Homebrew 7 只会加载信任过的第三方 tap，所以先 trust 再装：
+        </p>
+        <div class="code-container has-copy-btn">
+            <button class="copy-btn" onclick="copyCode(this)">
+                <div class="copy-icon">
+                    <div class="square-back"></div>
+                    <div class="square-front"></div>
+                </div>
+            </button>
+            <pre><span class="code-dollar">$</span> brew trust sha0huazhang/elysia
+<span class="code-dollar">$</span> brew tap sha0huazhang/elysia
+<span class="code-dollar">$</span> brew install --cask elysia</pre>
+        </div>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="en">
+            Later updates: <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">brew upgrade --cask elysia</code>
+        </p>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="zh">
+            以后升级：<code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">brew upgrade --cask elysia</code>
+        </p>
+
         <div style="text-align: center; margin-top: 42px;">
             <a href="../" class="back-home">
                 <span data-lang="en">&larr; Back to home</span>
@@ -717,7 +743,7 @@
             const pre = btn.parentElement.querySelector('pre');
             if (!pre) return;
             let text = pre.textContent;
-            text = text.replace(/^\$\s/, '');
+            text = text.replace(/^\$\s+/gm, '');
             navigator.clipboard.writeText(text).then(() => {
                 btn.classList.add('copied');
                 setTimeout(() => {
