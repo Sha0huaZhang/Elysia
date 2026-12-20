@@ -155,6 +155,9 @@
 /* Settings — version */
 "settings.version"                 = "Version";
 "settings.version.current"         = "Current version";
+"settings.version.source"         = "Installed via";
+"settings.version.source.dmg"     = "Manual DMG install";
+"settings.version.source.cask"    = "Homebrew Cask";
 "settings.version.check"           = "Check for Updates";
 "settings.version.checking"        = "Checking…";
 "settings.version.upToDate"        = "You are on the latest version.";

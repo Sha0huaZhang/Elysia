@@ -152,6 +152,9 @@
 /* 设置 —— 版本信息 */
 "settings.version"                 = "版本信息";
 "settings.version.current"         = "当前版本";
+"settings.version.source"         = "安装方式";
+"settings.version.source.dmg"     = "通过 DMG 手动安装";
+"settings.version.source.cask"    = "通过 Homebrew Cask 安装";
 "settings.version.check"           = "查询最新版本";
 "settings.version.checking"        = "查询中…";
 "settings.version.upToDate"        = "已是最新版本。";
