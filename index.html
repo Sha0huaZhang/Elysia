@@ -522,12 +522,12 @@
 
     <div class="version-block" style="color: #E63B7A; font-size: 0.95rem; margin-top: -10px; margin-bottom: 30px;">
         <div data-lang="en">
-            <span class="v-line">Latest Version : 1.5.3</span>
-            <span class="v-line">Released on 2026-10-24</span>
+            <span class="v-line">Latest Version : 1.5.7</span>
+            <span class="v-line">Released on 2026-12-20</span>
         </div>
         <div data-lang="zh">
-            <span class="v-line">最新版本：1.5.3</span>
-            <span class="v-line">发布于 2026-10-24</span>
+            <span class="v-line">最新版本：1.5.7</span>
+            <span class="v-line">发布于 2026-12-20</span>
         </div>
     </div>
 
@@ -599,12 +599,12 @@
             <div class="install-text">
 
         <ol style="font-size: 1.1rem; line-height: 1.8; opacity: 0.9; padding-left: 1.2em;" data-lang="en">
-            <li>Download <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.3.dmg</code> from the <a href="Downloads/" style="color: #99244F;"><strong>Download Page</strong>(Click to open)</a> or the <a href="https://github.com/Sha0huaZhang/Elysia/releases" style="color: #99244F;">releases page</a>.</li>
+            <li>Download <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.7.dmg</code> from the <a href="Downloads/" style="color: #99244F;"><strong>Download Page</strong>(Click to open)</a> or the <a href="https://github.com/Sha0huaZhang/Elysia/releases" style="color: #99244F;">releases page</a>.</li>
             <li>Open the DMG and drag <strong>Elysia</strong> onto the <strong>Applications</strong> shortcut.</li>
             <li>Launch Elysia and allow it to control <strong>Music</strong> when macOS asks.</li>
         </ol>
         <ol style="font-size: 1.1rem; line-height: 1.8; opacity: 0.9; padding-left: 1.2em;" data-lang="zh">
-            <li>从<a href="Downloads/" style="color: #99244F;"><strong>下载页面</strong>（点击跳转）</a>或 <a href="https://github.com/Sha0huaZhang/Elysia/releases" style="color: #99244F;">Releases 页面</a>下载 <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.3.dmg</code>。</li>
+            <li>从<a href="Downloads/" style="color: #99244F;"><strong>下载页面</strong>（点击跳转）</a>或 <a href="https://github.com/Sha0huaZhang/Elysia/releases" style="color: #99244F;">Releases 页面</a>下载 <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">Elysia-1.5.7.dmg</code>。</li>
             <li>打开 DMG，把 <strong>Elysia</strong> 拖到 <strong>Applications</strong> 快捷方式上。</li>
             <li>启动 Elysia，macOS 询问时允许它控制<strong>「音乐」</strong>。</li>
         </ol>
@@ -628,6 +628,32 @@
             <pre><span class="code-dollar">$</span> xattr -dr com.apple.quarantine /Applications/Elysia.app</pre>
         </div>
 
+        <h3 style="font-size: 1.4rem; margin-top: 30px;" data-lang="en">Homebrew</h3>
+        <h3 style="font-size: 1.4rem; margin-top: 30px;" data-lang="zh">Homebrew</h3>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="en">
+            Or install with Homebrew Cask. Homebrew 7 only loads a third-party tap after it is trusted, so trust the tap first:
+        </p>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="zh">
+            也可以用 Homebrew Cask 安装。Homebrew 7 只会加载信任过的第三方 tap，所以先 trust 再装：
+        </p>
+        <div class="code-container has-copy-btn">
+            <button class="copy-btn" onclick="copyCode(this)">
+                <div class="copy-icon">
+                    <div class="square-back"></div>
+                    <div class="square-front"></div>
+                </div>
+            </button>
+            <pre><span class="code-dollar">$</span> brew trust sha0huazhang/elysia
+<span class="code-dollar">$</span> brew tap sha0huazhang/elysia
+<span class="code-dollar">$</span> brew install --cask elysia</pre>
+        </div>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="en">
+            Later updates: <code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">brew upgrade --cask elysia</code>
+        </p>
+        <p style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;" data-lang="zh">
+            以后升级：<code style="background-color: #99244F; color: #ffffff; padding: 2px 6px; border-radius: 4px;">brew upgrade --cask elysia</code>
+        </p>
+
         <h2 style="font-size: 1.8rem; border-bottom: 2px solid #E63B7A; padding-bottom: 10px; margin-top: 40px;" data-lang="en">Usage</h2>
         <h2 style="font-size: 1.8rem; border-bottom: 2px solid #E63B7A; padding-bottom: 10px; margin-top: 40px;" data-lang="zh">使用方法</h2>
 
@@ -635,8 +661,8 @@
             <li><strong>Play / pause</strong> — double-click a song, press <strong>Space</strong>, or use the play/pause button.</li>
             <li><strong>Reorder songs</strong> — drag a song between the two songs you want it to sit between, then let go.</li>
             <li><strong>Drag to the edge to scroll</strong> — while dragging a song, move the pointer to the top or bottom edge of the list and it scrolls by itself.</li>
-            <li><strong>Change the repeat mode</strong> — use the playback-mode button at the top (off / repeat all / repeat one).</li>
-            <li><strong>Shuffle</strong> — the leftmost button in the top bar lays out the whole library (or the playlist / album / artist you are in) in one random order, then plays straight through it: previous / next and end-of-track follow that same table, and the list shows it. Turn it off for the normal order, on again for a new one.</li>
+            <li><strong>Change the playback mode</strong> — the mode button at the top cycles play in order / repeat the list / repeat one / shuffle.</li>
+            <li><strong>Shuffle</strong> — a playback mode of its own: switching to it lays the current list (the library, or the playlist / album / artist you are in) out in one random order and loops through it, so previous / next and end-of-track follow that same order. The order is kept inside the app — the list on screen keeps its normal order and stays reorderable; leaving shuffle drops it, switching back makes a new one.</li>
             <li><strong>Offline</strong> — songs that have not been downloaded are greyed out and will not play; clicking one says why.</li>
             <li><strong>Playlists</strong> are kept inside Elysia — never written to Apple Music, and nothing in Apple Music is changed.</li>
             <li><strong>New playlist ⌘N</strong> — give it a name, tick the songs to include, then press <strong>Confirm ⌘Enter</strong>.</li>
@@ -664,8 +690,8 @@
             <li><strong>播放 / 暂停</strong> —— 双击歌曲、按<strong>空格键</strong>，或点击播放/暂停按钮。</li>
             <li><strong>调整歌曲顺序</strong> —— 拖动歌曲到你想插入的两首歌之间，然后松开。</li>
             <li><strong>拖到边缘自动滚动</strong> —— 拖动歌曲时把指针移到列表顶部或底部边缘，列表会自己滚动。</li>
-            <li><strong>切换播放模式</strong> —— 点击顶部的播放模式按钮（无 / 列表循环 / 单曲循环）。</li>
-            <li><strong>随机播放</strong> —— 点顶部最左侧的随机按钮，把整个资料库（或你正在看的歌单 / 专辑 / 歌手）排成一张固定的随机表，再按这个顺序一路播下去：上一首 / 下一首与曲末接歌都照这张表走，列表里显示的也是它。关掉恢复原来的顺序，再次打开会重新排一次。</li>
+            <li><strong>切换播放模式</strong> —— 点击顶部的模式按钮，依次切换 顺序播放 / 列表循环 / 单曲循环 / 随机播放。</li>
+            <li><strong>随机播放</strong> —— 它就是一种播放模式：切到随机播放时，把当前列表（整个资料库，或正在看的歌单 / 专辑 / 歌手）整张排成随机顺序并循环播放，上一首 / 下一首与曲末接歌都照这张表走。随机表只在程序内部使用，界面列表仍按原来的顺序显示、可拖动排序；退出随机播放即清除，再进会重新排一次。</li>
             <li><strong>离线</strong> —— 未下载的歌曲会显示为灰色、点了也播不了；点它会说明原因。</li>
             <li><strong>歌单</strong>只保存在 Elysia 内，不会写入 Apple Music，也不改动 Apple Music 的任何内容。</li>
             <li><strong>新建歌单 ⌘N</strong> —— 输入名称、勾选要加入的歌曲，再按<strong>确认 ⌘Enter</strong>。</li>
