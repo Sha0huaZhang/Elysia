@@ -9,6 +9,8 @@ import Foundation
 /// Elysia already owns the live playback state; this is only the subset the
 /// lyrics cache lookup compares against catalog responses.
 struct LyricsTrack: Equatable, Sendable {
+    /// Apple Music persistent ID used to key user-imported lyrics.
+    let id: String
     let title: String
     let artist: String
     let album: String

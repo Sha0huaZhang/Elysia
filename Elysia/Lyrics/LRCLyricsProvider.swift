@@ -170,10 +170,11 @@ enum LRCLyricsProvider {
 ///
 /// Handles `[mm:ss.xx]`, multiple timestamps on one line, `[offset:ms]`, and
 /// enhanced LRC `<mm:ss.xx>` word tags.
-private enum LRC {
+enum LRC {
     static func parse(_ text: String) -> [LyricLine] {
         var offset: TimeInterval = 0
         var entries: [(time: TimeInterval, text: String, words: [LyricWord])] = []
+        var attachments: [(time: TimeInterval, kind: AttachmentKind, text: String)] = []
 
         for rawLine in text.components(separatedBy: .newlines) {
             let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -189,6 +190,13 @@ private enum LRC {
             let bodyText = remainder.trimmingCharacters(in: .whitespaces)
             guard !bodyText.isEmpty else { continue }
 
+            if let attachment = parseAttachment(bodyText) {
+                for stamp in stamps {
+                    attachments.append((max(0, stamp + offset), attachment.kind, attachment.text))
+                }
+                continue
+            }
+
             let words = parseWords(bodyText, lineEnd: nil)
             for stamp in stamps {
                 entries.append((max(0, stamp + offset), stripWordTags(bodyText), words))
@@ -197,7 +205,7 @@ private enum LRC {
 
         entries.sort { $0.time < $1.time }
         let sorted = entries
-        return sorted.enumerated().map { index, entry in
+        var lines = sorted.enumerated().map { index, entry in
             var words = entry.words
             if !words.isEmpty {
                 let nextTime = index + 1 < sorted.count ? sorted[index + 1].time : entry.time + 5
@@ -209,6 +217,68 @@ private enum LRC {
                 text: entry.text,
                 words: words
             )
+        }
+
+        for attachment in attachments {
+            guard let index = lines.indices.min(by: {
+                abs(lines[$0].time - attachment.time) < abs(lines[$1].time - attachment.time)
+            }), abs(lines[index].time - attachment.time) <= 0.05 else { continue }
+            let line = lines[index]
+            switch attachment.kind {
+            case .translation:
+                guard line.translation == nil else { continue }
+                lines[index] = LyricLine(
+                    time: line.time,
+                    text: line.text,
+                    words: line.words,
+                    translation: attachment.text,
+                    transliteration: line.transliteration
+                )
+            case .transliteration:
+                guard line.transliteration == nil else { continue }
+                lines[index] = LyricLine(
+                    time: line.time,
+                    text: line.text,
+                    words: line.words,
+                    translation: line.translation,
+                    transliteration: attachment.text
+                )
+            }
+        }
+        return lines
+    }
+
+    private enum AttachmentKind {
+        case translation
+        case transliteration
+    }
+
+    /// LRCX-style attachments, as used by LyricsX:
+    /// `[mm:ss.xx]lyric`, `[mm:ss.xx][ro:pinyin]`, `[mm:ss.xx][tr:translation]`.
+    /// Chinese tags `[注音:...]` / `[拼音:...]` / `[翻译:...]` are also accepted.
+    private static func parseAttachment(
+        _ body: String
+    ) -> (kind: AttachmentKind, text: String)? {
+        guard body.hasPrefix("["), let close = body.firstIndex(of: "]") else {
+            return nil
+        }
+        let inner = String(body[body.index(after: body.startIndex)..<close])
+        let rest = String(body[body.index(after: close)...])
+            .trimmingCharacters(in: .whitespaces)
+        let parts = inner.split(separator: ":", maxSplits: 1).map(String.init)
+        guard let rawTag = parts.first else { return nil }
+        let tag = rawTag.trimmingCharacters(in: .whitespaces).lowercased()
+        let text = (parts.count > 1 ? parts[1] : rest)
+            .trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return nil }
+
+        switch tag {
+        case "tr", "translation", "翻译":
+            return (.translation, text)
+        case "ro", "fu", "transliteration", "注音", "拼音":
+            return (.transliteration, text)
+        default:
+            return nil
         }
     }
 

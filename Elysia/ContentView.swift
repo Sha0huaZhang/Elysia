@@ -658,6 +658,7 @@ struct ContentView: View {
         let artist = (song?.artist ?? nowPlayingArtist ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return LyricsTrack(
+            id: id,
             title: title,
             artist: artist,
             album: song?.album ?? "",
