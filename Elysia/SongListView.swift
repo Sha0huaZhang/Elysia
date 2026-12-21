@@ -19,8 +19,6 @@ struct SongListView: View {
     let onPasteLyrics: (Song) -> Void
     let onRemoveLyrics: (Song) -> Void
     let onRename: (Song) -> Void
-    let onEditMetadata: (Song) -> Void
-    let onChangeCover: (Song) -> Void
     let onShowInFinder: (Song) -> Void
     let onRemoveFromLibrary: (Song) -> Void
 
@@ -102,8 +100,6 @@ struct SongListView: View {
                                 onPasteLyrics: onPasteLyrics,
                                 onRemoveLyrics: onRemoveLyrics,
                                 onRename: onRename,
-                                onEditMetadata: onEditMetadata,
-                                onChangeCover: onChangeCover,
                                 onShowInFinder: onShowInFinder,
                                 onRemoveFromLibrary: onRemoveFromLibrary,
                                 onHoverChanged: { hovering in
@@ -357,8 +353,6 @@ struct SongRowView: View {
     let onPasteLyrics: (Song) -> Void
     let onRemoveLyrics: (Song) -> Void
     let onRename: (Song) -> Void
-    let onEditMetadata: (Song) -> Void
-    let onChangeCover: (Song) -> Void
     let onShowInFinder: (Song) -> Void
     let onRemoveFromLibrary: (Song) -> Void
     let onHoverChanged: (Bool) -> Void
@@ -470,12 +464,6 @@ struct SongRowView: View {
 
             Button("common.rename") {
                 onRename(song)
-            }
-            Button("common.editMetadata") {
-                onEditMetadata(song)
-            }
-            Button("common.changeCover") {
-                onChangeCover(song)
             }
 
             if !playlists.isEmpty {

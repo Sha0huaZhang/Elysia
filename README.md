@@ -138,11 +138,10 @@ is shown directly. Ruby annotations use the Hammurabi-compatible
 and synced lyrics turn it into a transliteration line.
 
 **Song context menu** — right-click any song to play it, add lyrics (import or
-paste), rename it, edit its song info, change its cover, add it to Elysia
-playlists, show it in Finder, or remove it from your Apple Music library.
-Renaming, metadata edits, cover changes, and removal act on Apple Music itself
-and only run when you choose them; cloud or not-downloaded songs may not allow
-cover changes.
+paste), rename it, add it to Elysia playlists, show it in Finder, or remove it
+from your Apple Music library. Renaming changes the title in Elysia only; Apple
+Music keeps its original title. Removal acts on Apple Music itself and only
+runs when you choose it.
 
 **Playlists** are kept inside Elysia. They are never written to Apple Music, and
 nothing in Apple Music is changed.

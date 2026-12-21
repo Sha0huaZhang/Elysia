@@ -260,56 +260,6 @@ enum MusicData {
         }
     }
 
-    static func renameTrack(
-        persistentID: String,
-        to name: String,
-        completion: @escaping (Bool) -> Void
-    ) {
-        mutateTrack(
-            persistentID: persistentID,
-            body: "set name of theTrack to \"\(escaped(name))\"",
-            completion: completion
-        )
-    }
-
-    static func updateTrackMetadata(
-        persistentID: String,
-        title: String,
-        artist: String,
-        album: String,
-        albumArtist: String,
-        trackNumber: Int?,
-        discNumber: Int?,
-        completion: @escaping (Bool) -> Void
-    ) {
-        var body = """
-        set name of theTrack to "\(escaped(title))"
-        set artist of theTrack to "\(escaped(artist))"
-        set album of theTrack to "\(escaped(album))"
-        set album artist of theTrack to "\(escaped(albumArtist))"
-        """
-        if let trackNumber { body += "\nset track number of theTrack to \(trackNumber)" }
-        if let discNumber { body += "\nset disc number of theTrack to \(discNumber)" }
-        mutateTrack(persistentID: persistentID, body: body, completion: completion)
-    }
-
-    static func setTrackArtwork(
-        persistentID: String,
-        imageURL: URL,
-        completion: @escaping (Bool) -> Void
-    ) {
-        let path = escaped(imageURL.path)
-        let body = """
-        set pictureData to (read (POSIX file "\(path)") as picture)
-        if (count of artworks of theTrack) > 0 then
-            set data of artwork 1 of theTrack to pictureData
-        else
-            make new artwork at theTrack with properties {data:pictureData}
-        end if
-        """
-        mutateTrack(persistentID: persistentID, body: body, completion: completion)
-    }
-
     static func removeTrack(
         persistentID: String,
         completion: @escaping (Bool) -> Void

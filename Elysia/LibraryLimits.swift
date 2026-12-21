@@ -13,8 +13,6 @@ enum LibraryLimits {
     static let playlistName = 100
     static let albumName = 100
     static let trackTitle = 300
-    static let trackArtist = 300
-    static let trackAlbum = 300
 
     /// 去掉首尾空白，并截到最多 `limit` 个字符。
     static func normalized(_ value: String, limit: Int) -> String {

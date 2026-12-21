@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @State private var nowPlayingID: String? = nil
     @State private var nowPlayingTitle: String? = nil
+    /// Apple Music 里的原始歌名，用于歌词匹配，不受 Elysia 内部改名影响。
+    @State private var nowPlayingRawTitle: String? = nil
     @State private var nowPlayingArtist: String? = nil
     @State private var nowPlayingArtwork: NSImage? = nil
     @State private var isPlaying: Bool = false
@@ -110,7 +112,6 @@ struct ContentView: View {
     @State private var isShowingOfflineBlocked = false
     /// 歌曲右键菜单打开的编辑/导入窗口
     @State private var songRenameTarget: Song?
-    @State private var songMetadataTarget: Song?
     @State private var songRemoveTarget: Song?
     @State private var lyricPasteTarget: Song?
     @State private var songActionError: String?
@@ -174,41 +175,9 @@ struct ContentView: View {
                 song: song,
                 onSave: { newName in
                     songRenameTarget = nil
-                    MusicData.renameTrack(persistentID: song.id, to: newName) { ok in
-                        if ok {
-                            Diagnostics.log("重命名歌曲《\(song.title)》→《\(newName)》")
-                            refreshLibrary()
-                        } else {
-                            songActionError = String(localized: "songs.action.failed")
-                        }
-                    }
+                    renameSong(song, to: newName)
                 },
                 onCancel: { songRenameTarget = nil }
-            )
-        }
-        .sheet(item: $songMetadataTarget) { song in
-            SongMetadataEditorSheet(
-                song: song,
-                onSave: { edit in
-                    songMetadataTarget = nil
-                    MusicData.updateTrackMetadata(
-                        persistentID: song.id,
-                        title: edit.trimmedTitle,
-                        artist: edit.artist,
-                        album: edit.album,
-                        albumArtist: edit.albumArtist,
-                        trackNumber: edit.parsedTrackNumber,
-                        discNumber: edit.parsedDiscNumber
-                    ) { ok in
-                        if ok {
-                            Diagnostics.log("编辑歌曲信息《\(song.title)》→《\(edit.trimmedTitle)》")
-                            refreshLibrary()
-                        } else {
-                            songActionError = String(localized: "songs.action.failed")
-                        }
-                    }
-                },
-                onCancel: { songMetadataTarget = nil }
             )
         }
         .sheet(item: $lyricPasteTarget) { song in
@@ -747,8 +716,10 @@ struct ContentView: View {
     /// 当前播放曲目用于匹配 Apple Music 缓存歌词的元数据。
     private var lyricsTrack: LyricsTrack? {
         guard let id = nowPlayingID else { return nil }
-        let song = songs.first { $0.id == id }
-        let title = (song?.title ?? nowPlayingTitle ?? "")
+        // Use the raw Apple Music title for cache/LRCLIB matching, not an
+        // Elysia-internal display rename.
+        let song = librarySongs.first { $0.id == id } ?? songs.first { $0.id == id }
+        let title = (song?.title ?? nowPlayingRawTitle ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
         let artist = (song?.artist ?? nowPlayingArtist ?? "")
@@ -828,8 +799,6 @@ struct ContentView: View {
             onPasteLyrics: { lyricPasteTarget = $0 },
             onRemoveLyrics: removeImportedLyrics,
             onRename: { songRenameTarget = $0 },
-            onEditMetadata: { songMetadataTarget = $0 },
-            onChangeCover: chooseCover,
             onShowInFinder: showInFinder,
             onRemoveFromLibrary: { songRemoveTarget = $0 }
         )
@@ -902,26 +871,16 @@ struct ContentView: View {
         Diagnostics.log("移除用户导入歌词《\(song.title)》")
     }
 
-    private func chooseCover(for song: Song) {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.png, .jpeg, .tiff, .heic, .image]
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.title = String(localized: "songs.cover.chooseTitle")
-        panel.prompt = String(localized: "playlists.confirm")
-        NSApp.activate(ignoringOtherApps: true)
-        panel.begin { response in
-            guard response == .OK, let url = panel.url else { return }
-            MusicData.setTrackArtwork(persistentID: song.id, imageURL: url) { ok in
-                if ok {
-                    Diagnostics.log("更换封面《\(song.title)》")
-                    refreshLibrary()
-                } else {
-                    songActionError = String(localized: "songs.cover.failed")
-                }
-            }
+    private func renameSong(_ song: Song, to newName: String) {
+        let original = librarySongs.first { $0.id == song.id }?.title ?? song.title
+        let store = SongSettingsStore()
+        store.rename(id: song.id, original: original, name: newName)
+        let display = store.displayTitle(for: song.id, fallback: original) ?? original
+        songs = songs.map { $0.id == song.id ? $0.renamingTitle(display) : $0 }
+        if nowPlayingID == song.id {
+            nowPlayingTitle = display
         }
+        Diagnostics.log("重命名歌曲《\(original)》→《\(display)》（仅 Elysia 内部）")
     }
 
     private func showInFinder(for song: Song) {
@@ -986,7 +945,8 @@ struct ContentView: View {
                 return
             }
             self.librarySongs = fetched
-            self.songs = orderStore.apply(to: fetched)
+            let renamed = SongSettingsStore().apply(to: fetched)
+            self.songs = orderStore.apply(to: renamed)
             self.reloadAlbums()
             self.isCustomOrder = orderStore.isCustomized
             self.isLoading = false
@@ -1073,12 +1033,17 @@ struct ContentView: View {
                 }
 
                 self.nowPlayingID = status.persistentID
-                self.nowPlayingTitle = status.title
+                self.nowPlayingRawTitle = status.title
+                let displayTitle = SongSettingsStore().displayTitle(
+                    for: status.persistentID,
+                    fallback: status.title
+                )
+                self.nowPlayingTitle = displayTitle
                 self.nowPlayingArtist = status.artist
 
                 // 把曲目发布给系统：认领「正在播放」位置后，F7/F8/F9 才会路由到 Elysia
                 MediaKeys.update(
-                    title: status.title,
+                    title: displayTitle,
                     artist: status.artist,
                     duration: status.duration,
                     position: status.position,

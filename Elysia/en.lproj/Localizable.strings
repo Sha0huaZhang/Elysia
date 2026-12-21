@@ -207,8 +207,6 @@
 /* Song context menu */
 "common.play"           = "Play";
 "common.rename"         = "Rename";
-"common.editMetadata"   = "Edit Song Info…";
-"common.changeCover"    = "Change Cover…";
 "common.addToPlaylist"  = "Add to Playlist";
 "common.showInFinder"   = "Show in Finder";
 "common.remove"         = "Remove from Library…";
@@ -219,22 +217,11 @@
 
 "songs.rename.title"       = "Rename Song";
 "songs.rename.placeholder" = "Song title";
-
-"import.name"        = "Title";
-"import.artist"      = "Artist";
-"import.album"       = "Album";
-"import.albumArtist" = "Album Artist";
-"import.trackNumber" = "Track Number";
-"import.discNumber"  = "Disc Number";
-
-"metadata.title"          = "Edit Song Info";
-"metadata.appleMusicNote" = "These changes are written to your Apple Music library.";
+"songs.rename.hint"        = "The name changes in Elysia only; Apple Music is untouched.";
 
 "songs.action.failed.title"   = "Could Not Update Song";
 "songs.action.failed"         = "Elysia could not update the Apple Music library. Make sure Music is running and Elysia is allowed to control it.";
 "songs.remove.confirm.title"  = "Remove from Library?";
 "songs.remove.confirm.message" = "This removes “%@” from your Apple Music library. This cannot be undone.";
 "songs.remove.failed"         = "Could not remove the song from the library.";
-"songs.cover.chooseTitle"     = "Choose a cover image";
-"songs.cover.failed"          = "Could not change the cover. Cloud or not-downloaded songs may not support this.";
 "songs.showInFinder.failed"   = "This song has no local file to show in Finder.";
