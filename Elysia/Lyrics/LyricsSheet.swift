@@ -219,9 +219,7 @@ struct LyricsSheet: View {
 
             Spacer(minLength: 24)
 
-            progressView
-            transportView
-            volumeView
+            bottomControls
         }
         .foregroundStyle(.white)
         .frame(maxHeight: .infinity, alignment: .topLeading)
@@ -243,38 +241,55 @@ struct LyricsSheet: View {
         }
     }
 
-    private var progressView: some View {
-        VStack(spacing: 4) {
-            Slider(
-                value: Binding(
-                    get: { displayedPosition },
-                    set: { newValue in
-                        dragPosition = newValue
-                        isDraggingPosition = true
-                    }
-                ),
-                in: 0...max(duration, 1),
-                onEditingChanged: { editing in
-                    if editing {
-                        isDraggingPosition = true
-                    } else {
-                        onSeek(dragPosition)
-                        isDraggingPosition = false
-                    }
+    private var bottomControls: some View {
+        VStack(spacing: 0) {
+            progressSlider
+                .overlay(alignment: .top) {
+                    timeLabels
+                        .offset(y: 16)
                 }
-            )
-            .controlSize(.mini)
-            .tint(.white)
 
-            HStack {
-                Text(formatTime(displayedPosition))
-                Spacer()
-                Text("-\(formatTime(max(0, duration - displayedPosition)))")
-            }
-            .font(.system(size: 10))
-            .foregroundStyle(.white.opacity(0.62))
-            .monospacedDigit()
+            Spacer(minLength: 18)
+            transportView
+            Spacer(minLength: 18)
+            volumeView
         }
+        .frame(maxWidth: .infinity)
+        .frame(height: 170, alignment: .top)
+    }
+
+    private var progressSlider: some View {
+        Slider(
+            value: Binding(
+                get: { displayedPosition },
+                set: { newValue in
+                    dragPosition = newValue
+                    isDraggingPosition = true
+                }
+            ),
+            in: 0...max(duration, 1),
+            onEditingChanged: { editing in
+                if editing {
+                    isDraggingPosition = true
+                } else {
+                    onSeek(dragPosition)
+                    isDraggingPosition = false
+                }
+            }
+        )
+        .controlSize(.mini)
+        .tint(.white)
+    }
+
+    private var timeLabels: some View {
+        HStack {
+            Text(formatTime(displayedPosition))
+            Spacer()
+            Text("-\(formatTime(max(0, duration - displayedPosition)))")
+        }
+        .font(.system(size: 10))
+        .foregroundStyle(.white.opacity(0.62))
+        .monospacedDigit()
     }
 
     private var transportView: some View {
