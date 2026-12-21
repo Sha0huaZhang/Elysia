@@ -360,6 +360,7 @@ struct SongRowView: View {
     let onDragEnded: (CGFloat, CGFloat) -> Void
 
     @State private var artworkImage: NSImage? = nil
+    @State private var hoverClearTask: DispatchWorkItem?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -437,7 +438,20 @@ struct SongRowView: View {
         }
         .animation(.easeOut(duration: 0.12), value: isHovered)
         .opacity(isDragging ? 0.25 : 1)
-        .onHover { onHoverChanged($0) }
+        .onHover { hovering in
+            hoverClearTask?.cancel()
+            if hovering {
+                onHoverChanged(true)
+            } else {
+                // Keep the row state steady while the pointer crosses into the
+                // context menu or its submenu; otherwise re-rendering the row
+                // closes the menu before “Paste Lyrics” can be clicked.
+                let task = DispatchWorkItem { onHoverChanged(false) }
+                hoverClearTask = task
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: task)
+            }
+        }
+        .onDisappear { hoverClearTask?.cancel() }
         .onTapGesture(count: 2) {
             Diagnostics.log("双击行：\(song.positionText) 《\(song.title)》")
             onPlay(song.id)
