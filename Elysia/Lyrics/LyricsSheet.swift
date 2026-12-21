@@ -437,10 +437,14 @@ struct LyricsSheet: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
                 ForEach(Array(document.lines.enumerated()), id: \.offset) { _, line in
-                    Text(line.text)
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.72))
-                        .fixedSize(horizontal: false, vertical: true)
+                    RubyTextLine(
+                        text: line.text,
+                        fontSize: 24,
+                        weight: .semibold,
+                        color: .white.opacity(0.78),
+                        rubyColor: .white.opacity(0.52)
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.vertical, 80)

@@ -245,7 +245,7 @@ enum LRC {
                 )
             }
         }
-        return lines
+        return RubyText.apply(to: lines)
     }
 
     private enum AttachmentKind {
