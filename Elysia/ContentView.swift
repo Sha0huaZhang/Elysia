@@ -182,6 +182,7 @@ struct ContentView: View {
         }
         .sheet(item: $lyricPasteTarget) { song in
             LyricsPasteSheet(
+                initialText: LyricsImportStore.loadText(for: song.id) ?? "",
                 onImport: { text in
                     importPastedLyrics(text, for: song)
                 },

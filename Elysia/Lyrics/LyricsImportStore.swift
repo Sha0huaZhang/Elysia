@@ -56,6 +56,18 @@ enum LyricsImportStore {
         existingFile(for: trackID) != nil
     }
 
+    static func loadText(for track: LyricsTrack) -> String? {
+        loadText(for: track.id)
+    }
+
+    static func loadText(for trackID: String) -> String? {
+        guard let url = existingFile(for: trackID),
+              let text = try? readText(at: url) else {
+            return nil
+        }
+        return text
+    }
+
     @discardableResult
     static func importFile(at url: URL, for trackID: String) throws -> LyricsDocument {
         let text = try readText(at: url)

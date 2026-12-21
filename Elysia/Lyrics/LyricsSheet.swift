@@ -70,6 +70,7 @@ struct LyricsSheet: View {
         .frame(width: 1040, height: 660)
         .sheet(isPresented: $isShowingPasteSheet) {
             LyricsPasteSheet(
+                initialText: track.flatMap { LyricsImportStore.loadText(for: $0.id) } ?? "",
                 onImport: { text in
                     importPastedLyrics(text)
                 },
@@ -591,8 +592,18 @@ struct LyricsPasteSheet: View {
     let onImport: (String) -> Void
     let onCancel: () -> Void
 
-    @State private var text = ""
+    @State private var text: String
     @FocusState private var isFocused: Bool
+
+    init(
+        initialText: String = "",
+        onImport: @escaping (String) -> Void,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onImport = onImport
+        self.onCancel = onCancel
+        _text = State(initialValue: initialText)
+    }
 
     private var trimmed: String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)

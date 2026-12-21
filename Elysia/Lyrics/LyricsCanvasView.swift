@@ -134,6 +134,7 @@ final class LyricsCanvasView: NSView {
     private var frozenPosition: TimeInterval?
     private var frozenPositionDeadline: CFTimeInterval = 0
     private var pendingLyricClick: PendingLyricClick?
+    private var pendingLayoutRebuild = false
 
     var onSeek: ((TimeInterval) -> Void)?
 
@@ -232,10 +233,25 @@ final class LyricsCanvasView: NSView {
                     || abs(geometryScale - typographyScale) > 0.01
             ) {
             // AppKit forbids recursively rebuilding TextKit content from layout().
-            // The next playback update or resize delegate callback performs it.
+            // Rebuild on the next runloop turn so a paused lyrics page opened at
+            // zero width does not stay wrapped to the 80 pt minimum width.
             geometryWidth = 0
             geometryScale = 0
             geometryLinesID = []
+            scheduleLayoutRebuild()
+        }
+    }
+
+    private func scheduleLayoutRebuild() {
+        guard !pendingLayoutRebuild else { return }
+        pendingLayoutRebuild = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.pendingLayoutRebuild = false
+            guard !self.isLiveResizing else { return }
+            self.rebuildLayersIfNeeded()
+            self.updateLayerPresentation(animateLineChange: false)
+            self.needsDisplay = true
         }
     }
 

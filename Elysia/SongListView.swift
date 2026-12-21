@@ -461,20 +461,18 @@ struct SongRowView: View {
                 onPlay(song.id)
             }
 
-            Menu("lyrics.menu.add") {
-                Button("lyrics.menu.import") {
-                    onImportLyrics(song)
-                }
-                Button("lyrics.menu.paste") {
-                    onPasteLyrics(song)
-                }
-                if LyricsImportStore.hasImport(for: song.id) {
-                    Divider()
-                    Button("lyrics.removeImport", role: .destructive) {
-                        onRemoveLyrics(song)
-                    }
+            Button("lyrics.import") {
+                onImportLyrics(song)
+            }
+            Button("lyrics.paste") {
+                onPasteLyrics(song)
+            }
+            if LyricsImportStore.hasImport(for: song.id) {
+                Button("lyrics.removeImport", role: .destructive) {
+                    onRemoveLyrics(song)
                 }
             }
+            Divider()
 
             Button("common.rename") {
                 onRename(song)
