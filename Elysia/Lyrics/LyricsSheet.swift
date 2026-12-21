@@ -37,7 +37,12 @@ struct LyricsSheet: View {
     }
 
     private var currentIndex: Int? {
-        document.lineIndex(at: displayedPosition)
+        if let index = document.lineIndex(at: displayedPosition) {
+            return index
+        }
+        // Before the first lyric starts (instrumental intro), keep the first
+        // line in focus instead of showing a page of equally dim text.
+        return document.lines.isEmpty ? nil : 0
     }
 
     var body: some View {
@@ -76,6 +81,7 @@ struct LyricsSheet: View {
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .blur(radius: 70)
                         .scaleEffect(1.18)
+                        .saturation(0.85)
                 } else {
                     LinearGradient(
                         colors: [Color(white: 0.32), Color(white: 0.17)],
@@ -85,7 +91,7 @@ struct LyricsSheet: View {
                 }
 
                 LinearGradient(
-                    colors: [Color.black.opacity(0.28), Color.black.opacity(0.48)],
+                    colors: [Color.black.opacity(0.42), Color.black.opacity(0.70)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -354,6 +360,12 @@ struct LyricsSheet: View {
     @ViewBuilder
     private func lyricRow(index: Int, line: LyricLine) -> some View {
         let isCurrent = index == currentIndex
+        let primaryText = normalizedLyricText(line.text)
+        let transliteration = visibleSubtitle(line.transliteration, excluding: [primaryText])
+        let translation = visibleSubtitle(
+            line.translation,
+            excluding: [primaryText] + [transliteration].compactMap { $0.map(normalizedLyricText) }
+        )
 
         VStack(alignment: .leading, spacing: 6) {
             if isCurrent, document.hasKaraoke {
@@ -368,24 +380,37 @@ struct LyricsSheet: View {
                         size: isCurrent ? 30 : 25,
                         weight: isCurrent ? .bold : .semibold
                     ))
-                    .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.42))
+                    .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.52))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if let transliteration = line.transliteration, !transliteration.isEmpty {
+            if let transliteration {
                 Text(transliteration)
                     .font(.system(size: isCurrent ? 17 : 15, weight: .semibold))
-                    .foregroundStyle(isCurrent ? Color.white.opacity(0.9) : Color.white.opacity(0.34))
+                    .foregroundStyle(isCurrent ? Color.white.opacity(0.9) : Color.white.opacity(0.46))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if let translation = line.translation, !translation.isEmpty {
+            if let translation {
                 Text(translation)
                     .font(.system(size: isCurrent ? 17 : 15))
-                    .foregroundStyle(isCurrent ? Color.white.opacity(0.82) : Color.white.opacity(0.32))
+                    .foregroundStyle(isCurrent ? Color.white.opacity(0.82) : Color.white.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private func visibleSubtitle(_ value: String?, excluding matches: [String]) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let normalized = normalizedLyricText(trimmed)
+        guard !matches.contains(normalized) else { return nil }
+        return trimmed
+    }
+
+    private func normalizedLyricText(_ value: String) -> String {
+        value.components(separatedBy: .whitespacesAndNewlines).joined()
     }
 
     private func scroll(
