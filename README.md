@@ -132,7 +132,10 @@ empty state) to add an `.lrc` / `.ttml` file or paste the text directly. A
 user-imported file always takes priority over Apple Music and LRCLIB. In `.lrc`,
 use `[mm:ss.xx][ro:pinyin]` (or `[注音:...]`) for pronunciation and
 `[mm:ss.xx][tr:translation]` for a translation. `.ttml` files can use standard
-`<translations>` and `<transliterations>` blocks.
+`<translations>` and `<transliterations>` blocks. Plain text without timestamps
+is shown directly. Ruby annotations use the Hammurabi-compatible
+`[漢字]{かんじ}` syntax: plain lyrics render the reading above the base text,
+and synced lyrics turn it into a transliteration line.
 
 **Song context menu** — right-click any song to play it, add lyrics (import or
 paste), rename it, edit its song info, change its cover, add it to Elysia
