@@ -150,3 +150,17 @@ App 图标由单张原图通过 `Scripts/generate-appicon.py` 重新生成，写
 
 界面的玻璃材质在 macOS 26 及以上使用液态玻璃，更早的系统回退为原来的材质，
 判断集中在 `Elysia/GlassStyle.swift`。
+
+## 致谢
+
+歌词功能借用了以下开源项目的代码或数据：
+
+- [Takpap/apple-music-lyrics](https://github.com/Takpap/apple-music-lyrics)（MIT）：
+  改编了 Apple Music TTML 解析（`AppleTTMLParser.swift`）、Music.app 本地缓存读取与匹配
+  （`AppleMusicCacheLyricsProvider.swift`）、歌词数据模型（`LyricsModels.swift`）和逐字
+  卡拉 OK 渲染（`KaraokeRenderer.swift`）。未使用其浮动歌词窗口、播放轮询、菜单栏和
+  更新代码。
+- [LRCLIB](https://lrclib.net)：Apple Music 没有缓存歌词时使用的在线同步歌词数据库
+  （仅使用服务，未借用代码）。
+
+完整 MIT 许可证见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

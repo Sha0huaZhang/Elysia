@@ -235,3 +235,18 @@ same artwork in both places when the icon changes.
 
 UI surfaces use Liquid Glass on macOS 26 and later, and fall back to the previous
 material on older systems — the switch lives in `Elysia/GlassStyle.swift`.
+
+## Acknowledgements
+
+Elysia's lyrics feature is built with help from:
+
+- [Takpap/apple-music-lyrics](https://github.com/Takpap/apple-music-lyrics) (MIT):
+  adapted code for parsing Apple Music TTML (`AppleTTMLParser.swift`), reading and
+  matching the Music.app cache (`AppleMusicCacheLyricsProvider.swift`), lyric data
+  models (`LyricsModels.swift`), and per-word karaoke rendering
+  (`KaraokeRenderer.swift`). Its floating window, playback polling, menu bar, and
+  update code were not used.
+- [LRCLIB](https://lrclib.net): online synchronized-lyrics database used as the
+  fallback when Apple Music has no cached lyrics (service only, no code borrowed).
+
+The full MIT license text is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
