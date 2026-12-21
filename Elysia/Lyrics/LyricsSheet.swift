@@ -267,9 +267,15 @@ struct LyricsSheet: View {
 
     // MARK: - Lyrics
 
+    private var waitingForLyrics: Bool {
+        if controller.isLoading { return true }
+        guard let cacheKey else { return false }
+        return controller.loadedKey != cacheKey
+    }
+
     @ViewBuilder
     private var lyricsColumn: some View {
-        if controller.isLoading {
+        if waitingForLyrics {
             VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.small)
