@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0288AEE313AF50096B9D90D0 /* LyricsCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2929138175E59B9CC9E86B /* LyricsCanvasView.swift */; };
 		05D54375E4625F9871CB7437 /* AlbumRenameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC875E3AB1CAC40BA0EAC89 /* AlbumRenameSheet.swift */; };
 		0C1E268D1EAB5AD3D9FE5CD0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B645E8EAC09769793F3C71C1 /* Assets.xcassets */; };
 		1F5CFAB27EAE58972081DC10 /* EdgeScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0AA7C5734B8053801AC3BB /* EdgeScroll.swift */; };
@@ -101,6 +102,7 @@
 		D5B7B47A73C46DCF5A1ABFBE /* AlbumSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumSettings.swift; sourceTree = "<group>"; };
 		E41EFAAD4F3E3C0C26348536 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		E531EB480CB91E29ADA83D92 /* LyricsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsController.swift; sourceTree = "<group>"; };
+		EE2929138175E59B9CC9E86B /* LyricsCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsCanvasView.swift; sourceTree = "<group>"; };
 		F17B0A2E22A738FA40E07275 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
 		F823B16AC40D7E5020F208DA /* LRCLyricsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCLyricsProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -113,6 +115,7 @@
 				07FD943DBD71C2E258AD1F35 /* AppleTTMLParser.swift */,
 				96B9169D315DA74CC2E3A22B /* KaraokeRenderer.swift */,
 				F823B16AC40D7E5020F208DA /* LRCLyricsProvider.swift */,
+				EE2929138175E59B9CC9E86B /* LyricsCanvasView.swift */,
 				E531EB480CB91E29ADA83D92 /* LyricsController.swift */,
 				5912598372A3753F386D71C7 /* LyricsModels.swift */,
 				CCFB37F3F904481B495874C6 /* LyricsSheet.swift */,
@@ -307,6 +310,7 @@
 				8DB2CACA08D501BED4013A83 /* KaraokeRenderer.swift in Sources */,
 				F3E750C96B75E7912B5C948B /* LRCLyricsProvider.swift in Sources */,
 				3E712B5954A740DA3927B56E /* LibraryLimits.swift in Sources */,
+				0288AEE313AF50096B9D90D0 /* LyricsCanvasView.swift in Sources */,
 				BCBC3BE627EB06BF9DFD5FF1 /* LyricsController.swift in Sources */,
 				F337F9E10FAD6FB1534FFD6A /* LyricsModels.swift in Sources */,
 				8CCDD3DB57B916AA6BBF412E /* LyricsSheet.swift in Sources */,
