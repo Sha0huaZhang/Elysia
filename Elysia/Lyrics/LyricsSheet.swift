@@ -547,16 +547,16 @@ private struct IntroDotsView: View {
         TimelineView(.animation(paused: !isPlaying)) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
             let active = min(2, Int(progress * 3))
-            HStack(spacing: 12) {
+            HStack(spacing: 24) {
                 ForEach(0..<3, id: \.self) { index in
                     let isActive = index == active
                     Circle()
                         .fill(Color.white.opacity(isActive ? 1 : 0.28))
-                        .frame(width: 10, height: 10)
+                        .frame(width: 20, height: 20)
                         .scaleEffect(isActive ? 1 + 0.18 * sin(time * 4) : 1)
                 }
             }
-            .frame(height: 22)
+            .frame(height: 44)
         }
     }
 }
