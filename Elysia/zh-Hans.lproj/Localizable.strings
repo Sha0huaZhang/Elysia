@@ -190,7 +190,7 @@
 "lyrics.import"      = "导入歌词…";
 "lyrics.paste"       = "粘贴歌词…";
 "lyrics.paste.title" = "粘贴歌词";
-"lyrics.paste.hint"  = "粘贴 LRC 或 TTML 文本。用 [mm:ss.xx][ro:…] 标记注音，[tr:…] 标记翻译。";
+"lyrics.paste.hint"  = "粘贴 LRC 或 TTML 文本。用 [mm:ss.xx][ro:…] 标记注音，[tr:…] 标记翻译。[漢字]{かんじ} 默认把假名注在汉字上方；在文本中单独一行写 [ruby:below] 可改为整行读音放在下方。";
 "lyrics.import.title" = "选择歌词文件";
 "lyrics.import.confirm" = "导入";
 "lyrics.import.failed.title" = "无法导入歌词";

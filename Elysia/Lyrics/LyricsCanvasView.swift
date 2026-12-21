@@ -1021,6 +1021,64 @@ private class NoImplicitAnimationLayer: CALayer {
     }
 }
 
+/// Draws a short ruby reading centered over its base segment.
+private final class RubyOverlayLayer: NoImplicitAnimationLayer {
+    private let attributed: NSAttributedString
+
+    init(
+        text: String,
+        font: NSFont,
+        color: NSColor,
+        height: CGFloat,
+        contentsScale: CGFloat
+    ) {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = .byClipping
+        attributed = NSAttributedString(
+            string: text,
+            attributes: [
+                .font: font,
+                .foregroundColor: color,
+                .paragraphStyle: paragraph
+            ]
+        )
+        let width = ceil(attributed.size().width) + 2
+        super.init()
+        self.contentsScale = contentsScale
+        drawsAsynchronously = false
+        bounds = CGRect(x: 0, y: 0, width: max(1, width), height: height)
+        setNeedsDisplay()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override init(layer: Any) {
+        guard let source = layer as? RubyOverlayLayer else {
+            fatalError("Unexpected layer copy")
+        }
+        attributed = source.attributed
+        super.init(layer: layer)
+    }
+
+    override func draw(in context: CGContext) {
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+        attributed.draw(
+            with: CGRect(origin: .zero, size: bounds.size),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            context: nil
+        )
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    func prepareForDisplay() {
+        displayIfNeeded()
+    }
+}
+
 private final class KaraokeTextLayer: NoImplicitAnimationLayer {
     struct GlyphFragment {
         let glyphRange: NSRange
@@ -1337,6 +1395,9 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
     private let ranges: [TimedRange]
     private var timedMasks: [TimedMask] = []
     private var timedUnits: [TimedUnit] = []
+    private var rubyLayers: [RubyOverlayLayer] = []
+    private var rubyActiveLayers: [RubyOverlayLayer] = []
+    private let startTime: TimeInterval
     private var baseOpacity: Float = 1
     private var isHovered = false
     private var lastBlurRadius: CGFloat = 0
@@ -1372,6 +1433,14 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             width: width,
             scale: contentsScale
         )
+        let rubyAnnotations = Self.rubyAnnotations(for: line, baseText: text)
+        let rubyFont = NSFont.systemFont(
+            ofSize: max(9, font.pointSize * 0.42),
+            weight: .medium
+        )
+        let rubyHeight = ceil(rubyFont.ascender - rubyFont.descender)
+        let rubyGap = 2 * layoutScale
+        let rubyReserve = rubyAnnotations.isEmpty ? 0 : rubyHeight + rubyGap
         let supplementaryFont = NSFont.systemFont(
             ofSize: max(11, font.pointSize * 0.67),
             weight: .regular
@@ -1401,7 +1470,8 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             supplementaryLayer = nil
             supplementaryReserve = (supplementaryGap + placeholder.textHeight) * 0.5
         }
-        textHeight = upcomingLayer.textHeight + supplementaryReserve
+        textHeight = rubyReserve + upcomingLayer.textHeight + supplementaryReserve
+        startTime = line.time
 
         var location = 0
         var built: [TimedRange] = []
@@ -1455,7 +1525,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             supplementaryLayer.anchorPoint = .zero
             supplementaryLayer.position = CGPoint(
                 x: 0,
-                y: upcomingLayer.textHeight + supplementaryGap
+                y: rubyReserve + upcomingLayer.textHeight + supplementaryGap
             )
             addSublayer(supplementaryLayer)
         }
@@ -1497,6 +1567,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
                     size: CGSize(width: width, height: textHeight),
                     lift: max(1.5, font.pointSize * 0.12)
                 )
+                unit.position = CGPoint(x: 0, y: rubyReserve)
                 var fragmentWidth: CGFloat = 0
                 for (upcomingFragment, highlightedFragment) in zip(
                     upcomingFragments,
@@ -1533,6 +1604,63 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
                 timedUnits.append(TimedUnit(start: unitStart, layer: unit))
             }
         }
+
+        if !rubyAnnotations.isEmpty {
+            for annotation in rubyAnnotations {
+                let fragments = upcomingLayer.fragments(for: annotation.range)
+                guard !fragments.isEmpty else { continue }
+                let minX = fragments.map(\.rect.minX).min() ?? 0
+                let maxX = fragments.map(\.rect.maxX).max() ?? 0
+                let centerX = (minX + maxX) / 2
+                let inactive = RubyOverlayLayer(
+                    text: annotation.ruby,
+                    font: rubyFont,
+                    color: inactiveColor,
+                    height: rubyHeight,
+                    contentsScale: contentsScale
+                )
+                let active = RubyOverlayLayer(
+                    text: annotation.ruby,
+                    font: rubyFont,
+                    color: activeColor,
+                    height: rubyHeight,
+                    contentsScale: contentsScale
+                )
+                for layer in [inactive, active] {
+                    layer.frame = CGRect(
+                        x: centerX - layer.bounds.width / 2,
+                        y: 0,
+                        width: layer.bounds.width,
+                        height: rubyHeight
+                    )
+                    addSublayer(layer)
+                    rubyLayers.append(layer)
+                }
+                active.opacity = 0
+                rubyActiveLayers.append(active)
+            }
+        }
+    }
+
+    private static func rubyAnnotations(
+        for line: LyricLine,
+        baseText: String
+    ) -> [(range: NSRange, ruby: String)] {
+        guard let segments = line.ruby, !segments.isEmpty else { return [] }
+        var location = 0
+        var result: [(range: NSRange, ruby: String)] = []
+        for segment in segments {
+            let length = (segment.base as NSString).length
+            if let ruby = segment.ruby, !ruby.isEmpty, length > 0 {
+                result.append((
+                    range: NSRange(location: location, length: length),
+                    ruby: ruby
+                ))
+            }
+            location += length
+        }
+        guard location == (baseText as NSString).length else { return [] }
+        return result
     }
 
     required init?(coder: NSCoder) {
@@ -1561,6 +1689,9 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
         ranges = source.ranges
         timedMasks = source.timedMasks
         timedUnits = source.timedUnits
+        rubyLayers = source.rubyLayers
+        rubyActiveLayers = source.rubyActiveLayers
+        startTime = source.startTime
         baseOpacity = source.baseOpacity
         isHovered = source.isHovered
         textHeight = source.textHeight
@@ -1588,11 +1719,19 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
                 animated: animated
             )
         }
+        let isActive = position >= startTime
+        for layer in rubyActiveLayers {
+            let target: Float = isActive ? 1 : 0
+            if abs(layer.opacity - target) > 0.001 {
+                layer.opacity = target
+            }
+        }
     }
 
     func prepareForDisplay() {
         timedUnits.forEach { $0.layer.prepareForDisplay() }
         supplementaryLayer?.prepareForDisplay()
+        rubyLayers.forEach { $0.prepareForDisplay() }
     }
 
     func setHovered(_ hovered: Bool) {

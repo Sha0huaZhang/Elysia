@@ -193,7 +193,7 @@
 "lyrics.import"     = "Import Lyrics…";
 "lyrics.paste"      = "Paste Lyrics…";
 "lyrics.paste.title" = "Paste Lyrics";
-"lyrics.paste.hint" = "Paste LRC or TTML text. Use [mm:ss.xx][ro:…] for pronunciation and [tr:…] for translation.";
+"lyrics.paste.hint" = "Paste LRC or TTML text. Use [mm:ss.xx][ro:…] for pronunciation and [tr:…] for translation. Ruby [漢字]{かんじ} is drawn above the base text; add a standalone [ruby:below] line to put the reading underneath instead.";
 "lyrics.import.title" = "Choose a lyrics file";
 "lyrics.import.confirm" = "Import";
 "lyrics.import.failed.title" = "Could Not Import Lyrics";

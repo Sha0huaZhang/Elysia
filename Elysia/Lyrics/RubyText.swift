@@ -1,8 +1,16 @@
 import SwiftUI
 
-struct RubySegment: Equatable {
+struct RubySegment: Equatable, Sendable {
     let base: String
     let ruby: String?
+}
+
+/// Where ruby readings are drawn in the synced lyrics canvas.
+enum RubyPlacement: String, Equatable, Sendable {
+    /// Small readings above the base characters, centered on each segment.
+    case above
+    /// A single reading line below the whole lyric line (the older style).
+    case readingLine
 }
 
 /// Parses Hammurabi's ruby syntax: `[base]{ruby}`.
@@ -54,9 +62,49 @@ enum RubyText {
         return segments.map { $0.ruby ?? $0.base }.joined()
     }
 
-    /// For synced lyrics, turn `[漢字]{かんじ}` into base text plus a
-    /// transliteration line, which the AppKit lyrics canvas can display.
-    static func apply(to lines: [LyricLine]) -> [LyricLine] {
+    /// Strip a standalone placement directive such as `[ruby:below]` from the
+    /// text and report where ruby readings should be drawn.
+    static func extractPlacement(from text: String) -> (text: String, placement: RubyPlacement) {
+        var placement: RubyPlacement = .above
+        var kept: [String] = []
+        for rawLine in text.components(separatedBy: .newlines) {
+            let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
+            if let parsed = directivePlacement(trimmed) {
+                placement = parsed
+            } else {
+                kept.append(rawLine)
+            }
+        }
+        return (kept.joined(separator: "\n"), placement)
+    }
+
+    private static func directivePlacement(_ line: String) -> RubyPlacement? {
+        guard line.hasPrefix("["), line.hasSuffix("]"), line.count <= 32 else { return nil }
+        let inner = String(line.dropFirst().dropLast())
+        let parts = inner
+            .split(separator: ":", maxSplits: 1)
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+        guard parts.count == 2,
+              ["ruby", "注音", "假名"].contains(parts[0]) else {
+            return nil
+        }
+        switch parts[1] {
+        case "above", "top", "上":
+            return .above
+        case "below", "bottom", "line", "reading", "下":
+            return .readingLine
+        default:
+            return nil
+        }
+    }
+
+    /// For synced lyrics, turn `[漢字]{かんじ}` into base text plus ruby
+    /// segments. Placements decide whether readings are drawn above each
+    /// segment or as a transliteration line below the whole line.
+    static func apply(
+        to lines: [LyricLine],
+        placement: RubyPlacement = .above
+    ) -> [LyricLine] {
         lines.map { line in
             guard line.text.contains("]"), line.text.contains("{") else { return line }
             let segments = parse(line.text)
@@ -66,13 +114,26 @@ enum RubyText {
             let words = line.words.map {
                 LyricWord(text: baseText($0.text), start: $0.start, end: $0.end)
             }
-            return LyricLine(
-                time: line.time,
-                text: base,
-                words: words,
-                translation: line.translation,
-                transliteration: line.transliteration ?? reading
-            )
+            switch placement {
+            case .above:
+                return LyricLine(
+                    time: line.time,
+                    text: base,
+                    words: words,
+                    translation: line.translation,
+                    transliteration: line.transliteration,
+                    ruby: segments
+                )
+            case .readingLine:
+                return LyricLine(
+                    time: line.time,
+                    text: base,
+                    words: words,
+                    translation: line.translation,
+                    transliteration: line.transliteration ?? reading,
+                    ruby: nil
+                )
+            }
         }
     }
 }
@@ -84,10 +145,22 @@ struct RubyTextLine: View {
     let weight: Font.Weight
     let color: Color
     let rubyColor: Color
+    var readingBelow: Bool = false
 
     var body: some View {
         let segments = RubyText.parse(text)
-        if segments.contains(where: { $0.ruby != nil }) {
+        if readingBelow, let reading = RubyText.reading(text) {
+            VStack(alignment: .leading, spacing: fontSize * 0.14) {
+                Text(segments.map(\.base).joined())
+                    .font(.system(size: fontSize, weight: weight))
+                    .foregroundStyle(color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(reading)
+                    .font(.system(size: max(9, fontSize * 0.67), weight: .regular))
+                    .foregroundStyle(rubyColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if segments.contains(where: { $0.ruby != nil }) {
             RubyFlowLayout(spacing: 0, lineSpacing: fontSize * 0.42) {
                 ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                     if let ruby = segment.ruby, !ruby.isEmpty {

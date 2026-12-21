@@ -465,7 +465,8 @@ struct LyricsSheet: View {
                         fontSize: 24,
                         weight: .semibold,
                         color: .white.opacity(0.78),
-                        rubyColor: .white.opacity(0.52)
+                        rubyColor: .white.opacity(0.52),
+                        readingBelow: document.rubyPlacement == .readingLine
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

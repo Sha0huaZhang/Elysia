@@ -115,23 +115,27 @@ enum LyricsImportStore {
     }
 
     static func parse(text: String, fileExtension: String) -> LyricsDocument? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let extracted = RubyText.extractPlacement(from: text)
+        let source = extracted.text
+        let placement = extracted.placement
+        let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
         if fileExtension.lowercased() == "ttml" || trimmed.hasPrefix("<") {
-            if let parsed = try? AppleTTMLParser.parse(text), !parsed.lines.isEmpty {
+            if let parsed = try? AppleTTMLParser.parse(source), !parsed.lines.isEmpty {
                 return LyricsDocument(
                     lines: parsed.lines,
                     plainText: parsed.lines.map(\.text).joined(separator: "\n"),
                     source: "User",
                     isSynced: true,
                     wordTiming: parsed.wordTiming,
-                    artworkURL: nil
+                    artworkURL: nil,
+                    rubyPlacement: placement
                 )
             }
         }
 
-        let synced = LRC.parse(text)
+        let synced = LRC.parse(source, rubyPlacement: placement)
         if !synced.isEmpty {
             return LyricsDocument(
                 lines: synced,
@@ -139,19 +143,21 @@ enum LyricsImportStore {
                 source: "User",
                 isSynced: true,
                 wordTiming: synced.contains { !$0.words.isEmpty } ? .exact : .none,
-                artworkURL: nil
+                artworkURL: nil,
+                rubyPlacement: placement
             )
         }
 
-        let plain = LRC.plainLines(text)
+        let plain = LRC.plainLines(source)
         if !plain.isEmpty {
             return LyricsDocument(
                 lines: plain,
-                plainText: text,
+                plainText: source,
                 source: "User",
                 isSynced: false,
                 wordTiming: .none,
-                artworkURL: nil
+                artworkURL: nil,
+                rubyPlacement: placement
             )
         }
         return nil

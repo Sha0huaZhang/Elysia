@@ -134,8 +134,10 @@ use `[mm:ss.xx][ro:pinyin]` (or `[注音:...]`) for pronunciation and
 `[mm:ss.xx][tr:translation]` for a translation. `.ttml` files can use standard
 `<translations>` and `<transliterations>` blocks. Plain text without timestamps
 is shown directly. Ruby annotations use the Hammurabi-compatible
-`[漢字]{かんじ}` syntax: plain lyrics render the reading above the base text,
-and synced lyrics turn it into a transliteration line.
+`[漢字]{かんじ}` syntax and are centered above their base characters by default
+for both plain and synced lyrics; kana-only text is left untouched. To use a
+reading line underneath the whole lyric line instead, put a standalone
+`[ruby:below]` line in the text (`[ruby:above]` switches back).
 
 **Song context menu** — right-click any song to play it, add lyrics (import or
 paste), rename it, add it to Elysia playlists, show it in Finder, or remove it

@@ -171,7 +171,10 @@ enum LRCLyricsProvider {
 /// Handles `[mm:ss.xx]`, multiple timestamps on one line, `[offset:ms]`, and
 /// enhanced LRC `<mm:ss.xx>` word tags.
 enum LRC {
-    static func parse(_ text: String) -> [LyricLine] {
+    static func parse(
+        _ text: String,
+        rubyPlacement: RubyPlacement = .above
+    ) -> [LyricLine] {
         var offset: TimeInterval = 0
         var entries: [(time: TimeInterval, text: String, words: [LyricWord])] = []
         var attachments: [(time: TimeInterval, kind: AttachmentKind, text: String)] = []
@@ -232,7 +235,8 @@ enum LRC {
                     text: line.text,
                     words: line.words,
                     translation: attachment.text,
-                    transliteration: line.transliteration
+                    transliteration: line.transliteration,
+                    ruby: line.ruby
                 )
             case .transliteration:
                 guard line.transliteration == nil else { continue }
@@ -241,11 +245,12 @@ enum LRC {
                     text: line.text,
                     words: line.words,
                     translation: line.translation,
-                    transliteration: attachment.text
+                    transliteration: attachment.text,
+                    ruby: line.ruby
                 )
             }
         }
-        return RubyText.apply(to: lines)
+        return RubyText.apply(to: lines, placement: rubyPlacement)
     }
 
     private enum AttachmentKind {
