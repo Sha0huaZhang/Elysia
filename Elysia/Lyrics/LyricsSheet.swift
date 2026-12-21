@@ -235,6 +235,7 @@ struct LyricsSheet: View {
             .help(modeHelp)
         }
         .font(.system(size: 17))
+        .frame(maxWidth: .infinity)
     }
 
     private var volumeView: some View {
