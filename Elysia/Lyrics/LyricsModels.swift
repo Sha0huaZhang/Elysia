@@ -1,3 +1,7 @@
+// Adapted from Takpap/apple-music-lyrics (MIT License).
+// Original: https://github.com/Takpap/apple-music-lyrics
+// Copyright (c) 2026 Apple Music Lyrics contributors.
+
 import Foundation
 
 /// The metadata Apple Music's cache matcher needs for a track.
