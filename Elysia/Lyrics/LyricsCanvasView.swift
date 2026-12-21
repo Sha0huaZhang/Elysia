@@ -565,13 +565,13 @@ final class LyricsCanvasView: NSView {
         isIntro = intro
         activeIndex = resolvedIndex
         guard displayIndex < karaokeLayers.count else { return }
+        let introChanged = visualIsIntro != intro
         var needsLineStateUpdate = lineChanged
             || visualActiveIndex != resolvedIndex
-            || visualIsIntro != intro
-        let anticipatedIndex = lineIndex(
-            at: position + AnimationSpec.lineScrollHeadstart
-        ) ?? displayIndex
-        let scrollIndex = min(displayIndex + 1, anticipatedIndex)
+            || introChanged
+        // Scroll to the same line that is changing state, in the same frame,
+        // instead of starting the scroll 0.5 s early.
+        let scrollIndex = displayIndex
         let shouldResumeAutoFollow = !isManualScrolling
             && autoFollowResumeDeadline > 0
             && frameTime >= autoFollowResumeDeadline
@@ -582,7 +582,7 @@ final class LyricsCanvasView: NSView {
             needsLineStateUpdate = true
         }
         let autoFollowSuppressed = isManualScrolling || autoFollowResumeDeadline > frameTime
-        let needsScrollUpdate = visualScrollIndex != scrollIndex
+        let needsScrollUpdate = visualScrollIndex != scrollIndex || introChanged
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -654,8 +654,7 @@ final class LyricsCanvasView: NSView {
                 hidden: displayMode == .desktop
                     ? !(index == visibilityCenter || index == visibilityCenter + 1)
                     : viewportDistance > visibleRadius,
-                animated: animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
-                duration: AnimationSpec.lineStateDuration
+                animated: animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             )
         }
     }
@@ -1615,8 +1614,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
         scale: CGFloat,
         blurRadius: CGFloat,
         hidden: Bool,
-        animated: Bool,
-        duration: CFTimeInterval
+        animated: Bool
     ) {
         baseOpacity = opacity
         let targetOpacity = isHovered && !hidden ? max(baseOpacity, 0.92) : baseOpacity
@@ -1642,19 +1640,36 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             return
         }
 
-        let opacityAnimation = CABasicAnimation(keyPath: "opacity")
-        opacityAnimation.fromValue = oldOpacity
-        opacityAnimation.toValue = targetOpacity
-        opacityAnimation.duration = duration
-        opacityAnimation.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        // Use the same spring as the scroll animation so scale, opacity, and
+        // upward movement settle together.
+        let opacityAnimation = springAnimation(
+            keyPath: "opacity",
+            from: oldOpacity,
+            to: targetOpacity
+        )
         add(opacityAnimation, forKey: "lineOpacity")
 
-        let scaleAnimation = CABasicAnimation(keyPath: "transform")
-        scaleAnimation.fromValue = oldTransform
-        scaleAnimation.toValue = transform
-        scaleAnimation.duration = duration
-        scaleAnimation.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        let scaleAnimation = springAnimation(
+            keyPath: "transform",
+            from: oldTransform,
+            to: transform
+        )
         add(scaleAnimation, forKey: "lineScale")
+    }
+
+    private func springAnimation(
+        keyPath: String,
+        from: Any,
+        to: Any
+    ) -> CASpringAnimation {
+        let spring = CASpringAnimation(keyPath: keyPath)
+        spring.fromValue = from
+        spring.toValue = to
+        spring.mass = 1
+        spring.stiffness = 140
+        spring.damping = 24
+        spring.duration = spring.settlingDuration
+        return spring
     }
 
     private func applyBlur(_ radius: CGFloat) {
