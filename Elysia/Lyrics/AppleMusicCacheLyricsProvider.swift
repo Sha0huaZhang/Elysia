@@ -347,10 +347,18 @@ final class AppleMusicCacheLyricsProvider: @unchecked Sendable {
     }
 
     /// Apple Music sometimes supplies a "translation" that is only a
-    /// Traditional/Simplified swap of the same line. Compare without whitespace
-    /// so that copy is dropped instead of printed twice.
+    /// Traditional/Simplified swap of the same line. Compare after collapsing
+    /// both scripts to Simplified Chinese and dropping whitespace so that copy
+    /// is dropped instead of printed twice.
     private func normalizedForComparison(_ value: String) -> String {
-        value.components(separatedBy: .whitespacesAndNewlines).joined()
+        let simplified = value.applyingTransform(
+            StringTransform("Traditional-Simplified"),
+            reverse: false
+        ) ?? value
+        let canonical = simplified
+            .replacingOccurrences(of: "妳", with: "你")
+            .replacingOccurrences(of: "祢", with: "你")
+        return canonical.components(separatedBy: .whitespacesAndNewlines).joined()
     }
 }
 
@@ -374,10 +382,25 @@ private struct TrackMetadataMatch {
 }
 
 private struct TrackMetadataMatcher {
+    /// Library titles sometimes join two songs with a slash ("晚秋/忘不了你的一切"),
+    /// while the catalog entry uses only one side. Try each part as well as the
+    /// full title so those tracks still find their cached lyrics.
+    private static func titleVariants(_ title: String) -> [String] {
+        let full = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = full
+            .components(separatedBy: CharacterSet(charactersIn: "/／"))
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard parts.count > 1 else { return [full] }
+        return [full] + parts
+    }
+
     func match(_ song: CatalogSongAttributes, to track: LyricsTrack) -> TrackMetadataMatch? {
-        let wantedTitle = ComparableMetadataText(track.title)
-        let candidateTitle = ComparableMetadataText(song.name)
-        let titleMatch = wantedTitle.match(candidateTitle)
+        let candidateTitles = Self.titleVariants(song.name).map(ComparableMetadataText.init)
+        let titleMatch = Self.titleVariants(track.title)
+            .map(ComparableMetadataText.init)
+            .flatMap { wanted in candidateTitles.map(wanted.match) }
+            .max { $0.titleScore < $1.titleScore } ?? .none
         guard titleMatch != .none else { return nil }
 
         let durationDifference: TimeInterval? = {

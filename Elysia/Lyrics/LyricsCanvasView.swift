@@ -29,7 +29,7 @@ final class LyricsCanvasView: NSView {
         static let lineSpringMass: CGFloat = 1
         static let lineSpringStiffness: CGFloat = 140
         static let lineSpringDamping: CGFloat = 24
-        static let lineScrollHeadstart: TimeInterval = 0.5
+        static let lineScrollHeadstart: TimeInterval = 0.28
         static let manualScrollFollowDelay: TimeInterval = 3
         static let lineTapProgressFreezeDuration: TimeInterval = 0.55
         static let featherWidth: CGFloat = 10
@@ -570,9 +570,12 @@ final class LyricsCanvasView: NSView {
         var needsLineStateUpdate = lineChanged
             || visualActiveIndex != resolvedIndex
             || introChanged
-        // Scroll to the same line that is changing state, in the same frame,
-        // instead of starting the scroll 0.5 s early.
-        let scrollIndex = displayIndex
+        // Start the spring scroll slightly before the line begins so the
+        // upward movement settles close to the moment the line becomes active.
+        let scrollProbe = isPlaying && frozenPosition == nil
+            ? position + AnimationSpec.lineScrollHeadstart
+            : position
+        let scrollIndex = lineIndex(at: scrollProbe) ?? displayIndex
         let shouldResumeAutoFollow = !isManualScrolling
             && autoFollowResumeDeadline > 0
             && frameTime >= autoFollowResumeDeadline
