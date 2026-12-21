@@ -370,21 +370,23 @@ struct LyricsSheet: View {
         } else if document.lines.isEmpty {
             emptyState
         } else if document.isSynced {
-            ZStack(alignment: .topLeading) {
-                LyricsCanvasRepresentable(
-                    document: document,
-                    position: displayedPosition,
-                    isPlaying: isPlaying,
-                    onSeek: onSeek
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            GeometryReader { geometry in
+                ZStack(alignment: .topLeading) {
+                    LyricsCanvasRepresentable(
+                        document: document,
+                        position: displayedPosition,
+                        isPlaying: isPlaying,
+                        onSeek: onSeek
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                if isBeforeFirstLyric {
-                    IntroDotsView(progress: introProgress, isPlaying: isPlaying)
-                        .frame(height: 160, alignment: .leading)
-                        .padding(.leading, 8)
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
+                    if isBeforeFirstLyric {
+                        IntroDotsView(progress: introProgress, isPlaying: isPlaying)
+                            .frame(height: 160, alignment: .leading)
+                            .padding(.leading, lyricsLeadingInset(for: geometry.size.width))
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
+                    }
                 }
             }
             .animation(.easeOut(duration: 0.25), value: isBeforeFirstLyric)
@@ -431,6 +433,12 @@ struct LyricsSheet: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Match the AppKit canvas's horizontal inset so the intro dots start at
+    /// the same left edge as the lyric text.
+    private func lyricsLeadingInset(for width: CGFloat) -> CGFloat {
+        min(64, max(20, width * 0.055))
     }
 
     private var plainLyricsScrollView: some View {
@@ -547,16 +555,16 @@ private struct IntroDotsView: View {
         TimelineView(.animation(paused: !isPlaying)) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
             let active = min(2, Int(progress * 3))
-            HStack(spacing: 24) {
+            HStack(spacing: 18) {
                 ForEach(0..<3, id: \.self) { index in
                     let isActive = index == active
                     Circle()
                         .fill(Color.white.opacity(isActive ? 1 : 0.28))
-                        .frame(width: 20, height: 20)
+                        .frame(width: 15, height: 15)
                         .scaleEffect(isActive ? 1 + 0.18 * sin(time * 4) : 1)
                 }
             }
-            .frame(height: 44)
+            .frame(height: 33)
         }
     }
 }
