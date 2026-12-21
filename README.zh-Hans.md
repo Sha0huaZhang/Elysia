@@ -157,9 +157,13 @@ App 图标由单张原图通过 `Scripts/generate-appicon.py` 重新生成，写
 
 - [Takpap/apple-music-lyrics](https://github.com/Takpap/apple-music-lyrics)（MIT）：
   改编了 Apple Music TTML 解析（`AppleTTMLParser.swift`）、Music.app 本地缓存读取与匹配
-  （`AppleMusicCacheLyricsProvider.swift`）、歌词数据模型（`LyricsModels.swift`）和逐字
-  卡拉 OK 渲染（`KaraokeRenderer.swift`）。未使用其浮动歌词窗口、播放轮询、菜单栏和
-  更新代码。
+  （`AppleMusicCacheLyricsProvider.swift`）、歌词数据模型（`LyricsModels.swift`）、逐字
+  卡拉 OK 渲染（`KaraokeRenderer.swift`），以及 `LyricsCanvasView.swift` 中的动态歌词
+  画布（弹簧滚动、60 fps 插值、逐行透明度/缩放过渡和逐字卡拉 OK 图层）。未使用其浮动
+  歌词窗口、播放轮询、菜单栏和更新代码。
+- [aviwadhwa2003/LyricFever](https://github.com/aviwadhwa2003/LyricFever)（MIT）：
+  改编了 `LyricsCanvasView.swift` 中按距离变化的逐行模糊过渡。未复制其滚动视图、歌词源
+  和 Metal 背景代码。
 - [LRCLIB](https://lrclib.net)：Apple Music 没有缓存歌词时使用的在线同步歌词数据库
   （仅使用服务，未借用代码）。
 

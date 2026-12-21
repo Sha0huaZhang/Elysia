@@ -243,9 +243,15 @@ Elysia's lyrics feature is built with help from:
 - [Takpap/apple-music-lyrics](https://github.com/Takpap/apple-music-lyrics) (MIT):
   adapted code for parsing Apple Music TTML (`AppleTTMLParser.swift`), reading and
   matching the Music.app cache (`AppleMusicCacheLyricsProvider.swift`), lyric data
-  models (`LyricsModels.swift`), and per-word karaoke rendering
-  (`KaraokeRenderer.swift`). Its floating window, playback polling, menu bar, and
-  update code were not used.
+  models (`LyricsModels.swift`), per-word karaoke rendering
+  (`KaraokeRenderer.swift`), and the animated lyrics canvas in
+  `LyricsCanvasView.swift` (spring scrolling, 60 fps interpolation, line
+  opacity/scale transitions, and per-glyph karaoke layers). Its floating window,
+  playback polling, menu bar, and update code were not used.
+- [aviwadhwa2003/LyricFever](https://github.com/aviwadhwa2003/LyricFever) (MIT):
+  adapted the distance-based per-line blur transition in
+  `LyricsCanvasView.swift`. Its scroll view, lyric providers, and Metal
+  background were not copied.
 - [LRCLIB](https://lrclib.net): online synchronized-lyrics database used as the
   fallback when Apple Music has no cached lyrics (service only, no code borrowed).
 
