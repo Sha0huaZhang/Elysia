@@ -29,6 +29,7 @@
 		6AC52737ACC0005FC103DA26 /* MusicData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A30A4F8A4703F1CB9FA1863 /* MusicData.swift */; };
 		7E1E6C0D1E049DB31C89185E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424B85B5E4C0CAAFB41C665B /* ContentView.swift */; };
 		7E6C6ACECC36357DCF64F53D /* TrackEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F3DA639ACC11323FC290279 /* TrackEnd.swift */; };
+		88F8D7D62914DCD130DD0F5D /* RubyText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66959D0D56D821D04D7DACE0 /* RubyText.swift */; };
 		8CCDD3DB57B916AA6BBF412E /* LyricsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFB37F3F904481B495874C6 /* LyricsSheet.swift */; };
 		8DB2CACA08D501BED4013A83 /* KaraokeRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B9169D315DA74CC2E3A22B /* KaraokeRenderer.swift */; };
 		97FE602EB92671F7F0D52D96 /* ElysiaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0737928E41B180E0C8404F4 /* ElysiaApp.swift */; };
@@ -82,6 +83,7 @@
 		533501627308B6FB572A6AF7 /* VersionCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionCheck.swift; sourceTree = "<group>"; };
 		5912598372A3753F386D71C7 /* LyricsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsModels.swift; sourceTree = "<group>"; };
 		5BA0C54EBC4DF4AF2AC64211 /* SongAdvance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongAdvance.swift; sourceTree = "<group>"; };
+		66959D0D56D821D04D7DACE0 /* RubyText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RubyText.swift; sourceTree = "<group>"; };
 		69E1D9137CC2217D9685702E /* AppleMusicCacheLyricsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicCacheLyricsProvider.swift; sourceTree = "<group>"; };
 		6CE4BC4FDDF7FD5A622A844D /* SongOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongOrder.swift; sourceTree = "<group>"; };
 		6F3DA639ACC11323FC290279 /* TrackEnd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackEnd.swift; sourceTree = "<group>"; };
@@ -124,6 +126,7 @@
 				3529278B1486397615C78C54 /* LyricsImportStore.swift */,
 				5912598372A3753F386D71C7 /* LyricsModels.swift */,
 				CCFB37F3F904481B495874C6 /* LyricsSheet.swift */,
+				66959D0D56D821D04D7DACE0 /* RubyText.swift */,
 			);
 			path = Lyrics;
 			sourceTree = "<group>";
@@ -331,6 +334,7 @@
 				D47E33A1E86BB6A1CD7AD2E2 /* PlaylistsView.swift in Sources */,
 				3C5F2EC1987CAC641D1A7D49 /* PositionSync.swift in Sources */,
 				F547D81D873C00B60F3CF688 /* RowRangeSelect.swift in Sources */,
+				88F8D7D62914DCD130DD0F5D /* RubyText.swift in Sources */,
 				B00E267D6A675A48B94E1AFB /* SettingsView.swift in Sources */,
 				CE2F9A9B3941F9706C319C76 /* SidebarView.swift in Sources */,
 				3580F9DC045B034F18DB2FAB /* SongAdvance.swift in Sources */,
