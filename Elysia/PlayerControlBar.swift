@@ -22,6 +22,7 @@ struct PlayerControlBar: View {
     let onSeek: (Double) -> Void
     let onVolumeChange: (Double) -> Void
     let onVolumeCommit: (Double) -> Void
+    let onShowLyrics: () -> Void
 
     var body: some View {
         // 左右两侧块等宽，中间的正在播放信息因此精确居中，且不会与两侧重叠
@@ -82,6 +83,13 @@ struct PlayerControlBar: View {
             }
             .buttonStyle(.plain)
             .help(modeHelp)
+
+            Button(action: onShowLyrics) {
+                Image(systemName: "quote.bubble")
+            }
+            .buttonStyle(.plain)
+            .keyboardShortcut("l", modifiers: .command)
+            .help("lyrics.button")
         }
         .font(.title3)
     }

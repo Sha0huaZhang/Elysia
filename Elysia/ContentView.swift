@@ -101,6 +101,10 @@ struct ContentView: View {
 
     /// 网络可达性：离线时只有已下载的曲目能播
     @StateObject private var network = NetworkMonitor()
+    /// 当前歌曲的 Apple Music 缓存歌词
+    @StateObject private var lyricsController = LyricsController()
+    /// 是否显示 Apple Music 风格歌词页
+    @State private var isShowingLyrics = false
     /// 点选了离线时播不了的曲目，弹出说明
     @State private var isShowingOfflineBlocked = false
 
@@ -135,6 +139,26 @@ struct ContentView: View {
                 .keyboardShortcut(.defaultAction)
         } message: {
             Text("offline.blocked.message")
+        }
+        .sheet(isPresented: $isShowingLyrics) {
+            LyricsSheet(
+                controller: lyricsController,
+                track: lyricsTrack,
+                cacheKey: lyricsCacheKey,
+                artwork: nowPlayingArtwork,
+                isPlaying: isPlaying,
+                position: position,
+                duration: duration,
+                playbackMode: playbackMode,
+                volume: volume,
+                onPrevious: { playOffset(-1) },
+                onNext: { playOffset(1) },
+                onCycleMode: { cyclePlaybackMode() },
+                onTogglePlayPause: { togglePlayPause() },
+                onSeek: { seekFromUI($0) },
+                onVolumeChange: { applyVolumeWhileDragging($0) },
+                onVolumeCommit: { commitVolume($0) }
+            )
         }
         .task(id: nowPlayingID) {
             await loadNowPlayingArtwork()
@@ -624,6 +648,38 @@ struct ContentView: View {
         }
     }
 
+    /// 当前播放曲目用于匹配 Apple Music 缓存歌词的元数据。
+    private var lyricsTrack: LyricsTrack? {
+        guard let id = nowPlayingID else { return nil }
+        let song = songs.first { $0.id == id }
+        let title = (song?.title ?? nowPlayingTitle ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return nil }
+        let artist = (song?.artist ?? nowPlayingArtist ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return LyricsTrack(
+            title: title,
+            artist: artist,
+            album: song?.album ?? "",
+            duration: duration
+        )
+    }
+
+    /// 歌词查找键：曲目或元数据/时长到位后重新匹配。
+    private var lyricsCacheKey: String? {
+        guard let id = nowPlayingID, let lyricsTrack else { return nil }
+        return "\(id)|\(lyricsTrack.title)|\(lyricsTrack.artist)|\(Int(lyricsTrack.duration.rounded()))"
+    }
+
+    private func seekFromUI(_ seconds: Double) {
+        MusicData.seek(to: seconds)
+        // 关键：立刻把显示值也移到目标。否则松手瞬间 isDragging 变 false，
+        // 显示值切回尚未更新的 position（旧位置），滑块先弹回去，等下一次
+        // 轮询（最长 0.5s）才跳回来——看起来就是「跳一下」。
+        position = seconds
+        pendingSeekTarget = seconds
+    }
+
     /// 播放控制条。两个页面共用，保证操作与样式一致。
     private var controlBar: some View {
         PlayerControlBar(
@@ -643,20 +699,14 @@ struct ContentView: View {
             onNext: { playOffset(1) },
             onCycleMode: { cyclePlaybackMode() },
             onTogglePlayPause: { togglePlayPause() },
-            onSeek: { seconds in
-                MusicData.seek(to: seconds)
-                // 关键：立刻把显示值也移到目标。否则松手瞬间 isDragging 变 false，
-                // 显示值切回尚未更新的 position（旧位置），滑块先弹回去，等下一次
-                // 轮询（最长 0.5s）才跳回来——看起来就是「跳一下」。
-                position = seconds
-                pendingSeekTarget = seconds
-            },
+            onSeek: seekFromUI,
             onVolumeChange: { newVolume in
                 applyVolumeWhileDragging(newVolume)
             },
             onVolumeCommit: { newVolume in
                 commitVolume(newVolume)
-            }
+            },
+            onShowLyrics: { isShowingLyrics = true }
         )
     }
 

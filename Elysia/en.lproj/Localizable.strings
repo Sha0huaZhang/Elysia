@@ -180,8 +180,16 @@
 
 /* Shared */
 "common.cancel"  = "Cancel";
+"common.close"   = "Close";
 "common.later"   = "Later";
 "common.restart" = "Restart Now";
+
+/* Lyrics */
+"lyrics.button"     = "Lyrics";
+"lyrics.loading"    = "Reading lyrics from Apple Music…";
+"lyrics.empty.title" = "No lyrics available";
+"lyrics.empty.hint"  = "Apple Music only keeps lyrics for songs it has already cached. Play the song in Apple Music once, then try again.";
+"lyrics.reload"     = "Try Again";
 
 /* Unimplemented sections */
 "comingSoon.message" = "This feature is still in development";
