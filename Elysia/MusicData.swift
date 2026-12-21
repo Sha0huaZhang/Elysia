@@ -225,6 +225,125 @@ enum MusicData {
         }
     }
 
+    // MARK: 资料库编辑（由用户从右键菜单主动触发）
+
+    private static func escaped(_ value: String) -> String {
+        value
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "\n", with: "\\n")
+    }
+
+    private static func mutateTrack(
+        persistentID: String,
+        body: String,
+        completion: @escaping (Bool) -> Void
+    ) {
+        scriptQueue.async {
+            let script = """
+            tell application "Music"
+                try
+                    set theTrack to first track of library playlist 1 whose persistent ID is "\(escaped(persistentID))"
+                    \(body)
+                    return "ok"
+                on error errMsg
+                    return "error:" & errMsg
+                end try
+            end tell
+            """
+            let (output, error) = executeAppleScript(script)
+            let ok = error == nil && output.trimmingCharacters(in: .whitespacesAndNewlines) == "ok"
+            if !ok {
+                Diagnostics.log("修改音乐资料库失败（\(persistentID)）：\(output)")
+            }
+            DispatchQueue.main.async { completion(ok) }
+        }
+    }
+
+    static func renameTrack(
+        persistentID: String,
+        to name: String,
+        completion: @escaping (Bool) -> Void
+    ) {
+        mutateTrack(
+            persistentID: persistentID,
+            body: "set name of theTrack to \"\(escaped(name))\"",
+            completion: completion
+        )
+    }
+
+    static func updateTrackMetadata(
+        persistentID: String,
+        title: String,
+        artist: String,
+        album: String,
+        albumArtist: String,
+        trackNumber: Int?,
+        discNumber: Int?,
+        completion: @escaping (Bool) -> Void
+    ) {
+        var body = """
+        set name of theTrack to "\(escaped(title))"
+        set artist of theTrack to "\(escaped(artist))"
+        set album of theTrack to "\(escaped(album))"
+        set album artist of theTrack to "\(escaped(albumArtist))"
+        """
+        if let trackNumber { body += "\nset track number of theTrack to \(trackNumber)" }
+        if let discNumber { body += "\nset disc number of theTrack to \(discNumber)" }
+        mutateTrack(persistentID: persistentID, body: body, completion: completion)
+    }
+
+    static func setTrackArtwork(
+        persistentID: String,
+        imageURL: URL,
+        completion: @escaping (Bool) -> Void
+    ) {
+        let path = escaped(imageURL.path)
+        let body = """
+        set pictureData to (read (POSIX file "\(path)") as picture)
+        if (count of artworks of theTrack) > 0 then
+            set data of artwork 1 of theTrack to pictureData
+        else
+            make new artwork at theTrack with properties {data:pictureData}
+        end if
+        """
+        mutateTrack(persistentID: persistentID, body: body, completion: completion)
+    }
+
+    static func removeTrack(
+        persistentID: String,
+        completion: @escaping (Bool) -> Void
+    ) {
+        mutateTrack(persistentID: persistentID, body: "delete theTrack", completion: completion)
+    }
+
+    static func revealInFinder(
+        persistentID: String,
+        completion: @escaping (Bool) -> Void
+    ) {
+        scriptQueue.async {
+            let result = runAppleScriptSync("""
+            tell application "Music"
+                try
+                    set theTrack to first track of library playlist 1 whose persistent ID is "\(escaped(persistentID))"
+                    return POSIX path of (location of theTrack)
+                on error
+                    return ""
+                end try
+            end tell
+            """)
+            let path = result.trimmingCharacters(in: .whitespacesAndNewlines)
+            DispatchQueue.main.async {
+                guard !path.isEmpty, FileManager.default.fileExists(atPath: path) else {
+                    completion(false)
+                    return
+                }
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                completion(true)
+            }
+        }
+    }
+
     /// 播放 / 暂停（异步）
     static func togglePlayPause() {
         scriptQueue.async {
@@ -540,17 +659,20 @@ enum MusicData {
         return NSImage(data: data)
     }
 
-    private static func runAppleScriptSync(_ source: String) -> String {
+    private static func executeAppleScript(_ source: String) -> (output: String, error: NSDictionary?) {
         var errorInfo: NSDictionary?
-        guard let appleScript = NSAppleScript(source: source) else { return "" }
+        guard let appleScript = NSAppleScript(source: source) else {
+            return ("", ["message": "Unable to create AppleScript"] as NSDictionary)
+        }
         let result = appleScript.executeAndReturnError(&errorInfo)
-
         if let errorInfo = errorInfo {
             print("AppleScript 错误: \(errorInfo)")
-            return ""
         }
+        return (result.stringValue ?? "", errorInfo)
+    }
 
-        return result.stringValue ?? ""
+    private static func runAppleScriptSync(_ source: String) -> String {
+        executeAppleScript(source).output
     }
 }
 #endif
