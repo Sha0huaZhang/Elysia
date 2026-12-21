@@ -665,8 +665,11 @@ final class LyricsCanvasView: NSView {
         // lyric below twice its normal row height.
         let focusRatio: CGFloat
         if isIntro, lineHeights.indices.contains(index) {
+            // Put the bottom of the first lyric line at half the interface height.
             let rowHeight = lineHeights[index]
-            focusRatio = min(0.55, (rowHeight * 2.5) / max(1, bounds.height))
+            let textHeight = max(1, rowHeight - 12 * typographyScale)
+            let desiredCenter = bounds.height * 0.5 - textHeight * 0.5
+            focusRatio = max(0.1, min(0.6, desiredCenter / max(1, bounds.height)))
         } else {
             focusRatio = scrollFocusRatio
         }
