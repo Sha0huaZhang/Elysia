@@ -188,8 +188,18 @@
 "lyrics.button"     = "Lyrics";
 "lyrics.loading"    = "Reading lyrics from Apple Music…";
 "lyrics.empty.title" = "No lyrics available";
-"lyrics.empty.hint"  = "No synchronized lyrics were found in Apple Music or LRCLIB. Check your connection and try again.";
+"lyrics.empty.hint"  = "No synchronized lyrics were found in Apple Music or LRCLIB. Check your connection, or import your own LRC/TTML file.";
 "lyrics.reload"     = "Try Again";
+"lyrics.import"     = "Import Lyrics…";
+"lyrics.paste"      = "Paste Lyrics…";
+"lyrics.paste.title" = "Paste Lyrics";
+"lyrics.paste.hint" = "Paste LRC or TTML text. Use [mm:ss.xx][ro:…] for pronunciation and [tr:…] for translation.";
+"lyrics.import.title" = "Choose a lyrics file";
+"lyrics.import.confirm" = "Import";
+"lyrics.import.failed.title" = "Could Not Import Lyrics";
+"lyrics.import.failed.unreadable" = "The file could not be read.";
+"lyrics.import.failed.empty" = "No recognizable lyrics were found in that file.";
+"lyrics.removeImport" = "Use Apple Music Lyrics Again";
 
 /* Unimplemented sections */
 "comingSoon.message" = "This feature is still in development";

@@ -185,8 +185,18 @@
 "lyrics.button"      = "歌词";
 "lyrics.loading"     = "正在读取 Apple Music 歌词…";
 "lyrics.empty.title" = "暂无歌词";
-"lyrics.empty.hint"  = "Apple Music 和 LRCLIB 都没有找到这首歌的同步歌词。请检查网络后重试。";
+"lyrics.empty.hint"  = "Apple Music 和 LRCLIB 都没有找到这首歌的同步歌词。请检查网络后重试，或导入自己的 LRC / TTML 歌词文件。";
 "lyrics.reload"      = "重试";
+"lyrics.import"      = "导入歌词…";
+"lyrics.paste"       = "粘贴歌词…";
+"lyrics.paste.title" = "粘贴歌词";
+"lyrics.paste.hint"  = "粘贴 LRC 或 TTML 文本。用 [mm:ss.xx][ro:…] 标记注音，[tr:…] 标记翻译。";
+"lyrics.import.title" = "选择歌词文件";
+"lyrics.import.confirm" = "导入";
+"lyrics.import.failed.title" = "无法导入歌词";
+"lyrics.import.failed.unreadable" = "无法读取这个文件。";
+"lyrics.import.failed.empty" = "文件里没有可识别的歌词。";
+"lyrics.removeImport" = "恢复 Apple Music 歌词";
 
 /* 尚未实现的栏目 */
 "comingSoon.message" = "该功能还在开发中";

@@ -29,6 +29,8 @@ struct LyricsSheet: View {
     @State private var dragPosition: Double = 0
     @State private var isDraggingVolume = false
     @State private var dragVolumeValue: Double = 0
+    @State private var importError: String?
+    @State private var isShowingPasteSheet = false
 
     private var document: LyricsDocument { controller.document }
 
@@ -61,7 +63,30 @@ struct LyricsSheet: View {
             closeButton
                 .padding(22)
         }
+        .overlay(alignment: .topTrailing) {
+            importControls
+                .padding(22)
+        }
         .frame(width: 1040, height: 660)
+        .sheet(isPresented: $isShowingPasteSheet) {
+            LyricsPasteSheet(
+                onImport: { text in
+                    importPastedLyrics(text)
+                },
+                onCancel: { isShowingPasteSheet = false }
+            )
+        }
+        .alert(
+            "lyrics.import.failed.title",
+            isPresented: Binding(
+                get: { importError != nil },
+                set: { if !$0 { importError = nil } }
+            )
+        ) {
+            Button("common.gotIt") { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
         .preferredColorScheme(.dark)
         .task(id: cacheKey) {
             guard let track, let cacheKey else {
@@ -122,6 +147,42 @@ struct LyricsSheet: View {
         .buttonStyle(.plain)
         .keyboardShortcut(.cancelAction)
         .help("common.close")
+    }
+
+    private var importControls: some View {
+        HStack(spacing: 10) {
+            if document.source == "User" {
+                Button(action: removeImportedLyrics) {
+                    Image(systemName: "arrow.uturn.backward")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Color.white.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+                .help("lyrics.removeImport")
+            }
+
+            Button(action: { isShowingPasteSheet = true }) {
+                Image(systemName: "doc.on.clipboard")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Color.white.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .help("lyrics.paste")
+
+            Button(action: requestImport) {
+                Image(systemName: "square.and.arrow.down")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Color.white.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .help("lyrics.import")
+        }
     }
 
     // MARK: - Main layout
@@ -345,12 +406,22 @@ struct LyricsSheet: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 360)
 
-                Button("lyrics.reload") {
-                    guard let track, let cacheKey else { return }
-                    Task { await controller.reload(track: track, key: cacheKey) }
+                HStack(spacing: 8) {
+                    Button("lyrics.import") { requestImport() }
+                        .buttonStyle(.bordered)
+                        .tint(.white)
+
+                    Button("lyrics.paste") { isShowingPasteSheet = true }
+                        .buttonStyle(.bordered)
+                        .tint(.white)
+
+                    Button("lyrics.reload") {
+                        guard let track, let cacheKey else { return }
+                        Task { await controller.reload(track: track, key: cacheKey) }
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.white)
                 }
-                .buttonStyle(.bordered)
-                .tint(.white)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -370,6 +441,57 @@ struct LyricsSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.hidden)
+    }
+
+    // MARK: - Import
+
+    private func requestImport() {
+        guard let track, let cacheKey else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = LyricsImportStore.allowedContentTypes
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.title = String(localized: "lyrics.import.title")
+        panel.prompt = String(localized: "lyrics.import.confirm")
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            Task { @MainActor in
+                do {
+                    try await controller.importLyrics(from: url, for: track, key: cacheKey)
+                } catch {
+                    importError = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    private func removeImportedLyrics() {
+        guard let track, let cacheKey else { return }
+        Task { await controller.removeImportedLyrics(for: track, key: cacheKey) }
+    }
+
+    private func importPastedLyrics(_ text: String) {
+        guard let track, let cacheKey else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            importError = LyricsImportError.empty.localizedDescription
+            return
+        }
+        let fileExtension = trimmed.hasPrefix("<") ? "ttml" : "lrc"
+        do {
+            try controller.importLyrics(
+                text: text,
+                fileExtension: fileExtension,
+                for: track,
+                key: cacheKey
+            )
+            isShowingPasteSheet = false
+        } catch {
+            isShowingPasteSheet = false
+            importError = error.localizedDescription
+        }
     }
 
     // MARK: - Helpers
@@ -426,5 +548,56 @@ private struct IntroDotsView: View {
             }
             .frame(height: 22)
         }
+    }
+}
+
+
+/// Paste raw LRC / TTML text as user lyrics.
+private struct LyricsPasteSheet: View {
+    let onImport: (String) -> Void
+    let onCancel: () -> Void
+
+    @State private var text = ""
+    @FocusState private var isFocused: Bool
+
+    private var trimmed: String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("lyrics.paste.title")
+                .font(.headline)
+
+            Text("lyrics.paste.hint")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            TextEditor(text: $text)
+                .font(.system(size: 12, design: .monospaced))
+                .frame(minHeight: 250)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
+                )
+                .focused($isFocused)
+
+            Spacer(minLength: 0)
+
+            HStack {
+                Spacer()
+                Button("common.cancel", action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+
+                Button("lyrics.import.confirm") {
+                    onImport(text)
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(trimmed.isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 580, height: 400)
+        .onAppear { isFocused = true }
     }
 }
