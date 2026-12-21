@@ -382,17 +382,31 @@ private struct TrackMetadataMatch {
 }
 
 private struct TrackMetadataMatcher {
-    /// Library titles sometimes join two songs with a slash ("晚秋/忘不了你的一切"),
-    /// while the catalog entry uses only one side. Try each part as well as the
-    /// full title so those tracks still find their cached lyrics.
+    /// Library titles sometimes join two songs with a slash
+    /// ("晚秋/忘不了你的一切") or append a release note in parentheses
+    /// ("爱人 (日文)"), while the catalog entry and the library title choose
+    /// different sides. Try each cleaner variant as well as the full title.
     private static func titleVariants(_ title: String) -> [String] {
         let full = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = full
             .components(separatedBy: CharacterSet(charactersIn: "/／"))
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-        guard parts.count > 1 else { return [full] }
-        return [full] + parts
+        var result: [String] = []
+        for part in [full] + parts {
+            if !result.contains(part) { result.append(part) }
+            if let range = part.range(
+                of: #"\s*[\(（].*[\)）]\s*$"#,
+                options: .regularExpression
+            ) {
+                let stripped = String(part[..<range.lowerBound])
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if !stripped.isEmpty, !result.contains(stripped) {
+                    result.append(stripped)
+                }
+            }
+        }
+        return result.isEmpty ? [full] : result
     }
 
     func match(_ song: CatalogSongAttributes, to track: LyricsTrack) -> TrackMetadataMatch? {
