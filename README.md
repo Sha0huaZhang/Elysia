@@ -123,9 +123,9 @@ play; clicking one says why.
 **Lyrics ⌘L** — opens an Apple Music-style lyrics page for the current song.
 Lyrics come from Music.app's local cache, so nothing needs to be imported; if
 a song has no cached lyrics yet, play it once in Apple Music and try again.
-Click a lyric line to seek. On macOS 13 and later, the current song is shown
-with its cover as a blurred background, synced scrolling, word highlighting,
-translations, and transliterations when Apple Music provides them.
+Click a lyric line to seek. The page uses the cover as a blurred background and
+shows synced scrolling, word highlighting, translations, and transliterations
+when Apple Music provides them.
 
 **Playlists** are kept inside Elysia. They are never written to Apple Music, and
 nothing in Apple Music is changed.
