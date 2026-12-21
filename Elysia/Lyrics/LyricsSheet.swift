@@ -37,6 +37,7 @@ struct LyricsSheet: View {
     }
 
     private var currentIndex: Int? {
+        guard document.isSynced else { return nil }
         if let index = document.lineIndex(at: displayedPosition) {
             return index
         }
@@ -336,7 +337,9 @@ struct LyricsSheet: View {
                             .id(index)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                onSeek(line.time)
+                                if document.isSynced {
+                                    onSeek(line.time)
+                                }
                             }
                     }
                 }

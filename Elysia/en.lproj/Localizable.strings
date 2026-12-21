@@ -188,7 +188,7 @@
 "lyrics.button"     = "Lyrics";
 "lyrics.loading"    = "Reading lyrics from Apple Music…";
 "lyrics.empty.title" = "No lyrics available";
-"lyrics.empty.hint"  = "Apple Music only keeps lyrics for songs it has already cached. Play the song in Apple Music once, then try again.";
+"lyrics.empty.hint"  = "No synchronized lyrics were found in Apple Music or LRCLIB. Check your connection and try again.";
 "lyrics.reload"     = "Try Again";
 
 /* Unimplemented sections */

@@ -185,7 +185,7 @@
 "lyrics.button"      = "歌词";
 "lyrics.loading"     = "正在读取 Apple Music 歌词…";
 "lyrics.empty.title" = "暂无歌词";
-"lyrics.empty.hint"  = "Apple Music 只会保留已经缓存过歌词的歌曲。请先在 Apple Music 中播放一次这首歌，再重试。";
+"lyrics.empty.hint"  = "Apple Music 和 LRCLIB 都没有找到这首歌的同步歌词。请检查网络后重试。";
 "lyrics.reload"      = "重试";
 
 /* 尚未实现的栏目 */
