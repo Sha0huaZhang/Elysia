@@ -428,7 +428,7 @@ final class LyricsCanvasView: NSView {
             lineCenters.append(cursor + height / 2)
             lineLayer.bounds = CGRect(x: 0, y: 0, width: width, height: lineLayer.textHeight)
             lineLayer.position = CGPoint(
-                x: contentOriginX + width / 2,
+                x: contentOriginX,
                 y: cursor + height / 2
             )
             lineLayer.isHidden = true
@@ -1405,6 +1405,9 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
         }
         ranges = built
         super.init()
+        // Scale from the leading edge so the active line grows to the right
+        // instead of drifting left out of alignment with the others.
+        anchorPoint = CGPoint(x: 0, y: 0.5)
         isGeometryFlipped = true
         cornerRadius = 6
 
