@@ -425,6 +425,7 @@ final class LyricsCanvasView: NSView {
                 supplementaryText: supplementaryText(for: line),
                 width: width,
                 contentsScale: window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2,
+                layoutScale: scale,
                 featherWidth: AnimationSpec.featherWidth * scale
             )
             let height = max(34 * scale, lineLayer.textHeight + 12 * scale)
@@ -1034,7 +1035,7 @@ private final class KaraokeTextLayer: NoImplicitAnimationLayer {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .left
         paragraph.lineBreakMode = .byWordWrapping
-        paragraph.lineSpacing = 1
+        paragraph.lineSpacing = font.pointSize * 0.04
         storage = NSTextStorage(
             string: text.isEmpty ? "·" : text,
             attributes: [
@@ -1350,6 +1351,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
         supplementaryText: String?,
         width: CGFloat,
         contentsScale: CGFloat,
+        layoutScale: CGFloat,
         featherWidth: CGFloat
     ) {
         let text = line.words.isEmpty ? line.text : line.words.map(\.text).joined()
@@ -1371,6 +1373,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             ofSize: max(11, font.pointSize * 0.67),
             weight: .regular
         )
+        let supplementaryGap = 5 * layoutScale
         let supplementaryReserve: CGFloat
         if let supplementaryText, !supplementaryText.isEmpty {
             let layer = KaraokeTextLayer(
@@ -1381,7 +1384,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
                 scale: contentsScale
             )
             supplementaryLayer = layer
-            supplementaryReserve = 5 + layer.textHeight
+            supplementaryReserve = supplementaryGap + layer.textHeight
         } else {
             // Lines without translation/transliteration still keep a small
             // gap, but only half of a real supplementary row.
@@ -1393,7 +1396,7 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
                 scale: contentsScale
             )
             supplementaryLayer = nil
-            supplementaryReserve = (5 + placeholder.textHeight) * 0.5
+            supplementaryReserve = (supplementaryGap + placeholder.textHeight) * 0.5
         }
         textHeight = upcomingLayer.textHeight + supplementaryReserve
 
@@ -1447,7 +1450,10 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
 
         if let supplementaryLayer {
             supplementaryLayer.anchorPoint = .zero
-            supplementaryLayer.position = CGPoint(x: 0, y: upcomingLayer.textHeight + 5)
+            supplementaryLayer.position = CGPoint(
+                x: 0,
+                y: upcomingLayer.textHeight + supplementaryGap
+            )
             addSublayer(supplementaryLayer)
         }
 
