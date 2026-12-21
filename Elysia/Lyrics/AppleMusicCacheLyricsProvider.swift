@@ -319,14 +319,38 @@ final class AppleMusicCacheLyricsProvider: @unchecked Sendable {
         }
 
         return primaryLines.enumerated().map { index, line in
-            LyricLine(
+            let primaryText = normalizedForComparison(line.text)
+            var translation = line.translation ?? translations[index]
+            var transliteration = line.transliteration ?? transliterations[index]
+
+            if let value = translation, normalizedForComparison(value) == primaryText {
+                translation = nil
+            }
+            if let value = transliteration, normalizedForComparison(value) == primaryText {
+                transliteration = nil
+            }
+            if let translationValue = translation,
+               let transliterationValue = transliteration,
+               normalizedForComparison(translationValue)
+                    == normalizedForComparison(transliterationValue) {
+                translation = nil
+            }
+
+            return LyricLine(
                 time: line.time,
                 text: line.text,
                 words: line.words,
-                translation: line.translation ?? translations[index],
-                transliteration: line.transliteration ?? transliterations[index]
+                translation: translation,
+                transliteration: transliteration
             )
         }
+    }
+
+    /// Apple Music sometimes supplies a "translation" that is only a
+    /// Traditional/Simplified swap of the same line. Compare without whitespace
+    /// so that copy is dropped instead of printed twice.
+    private func normalizedForComparison(_ value: String) -> String {
+        value.components(separatedBy: .whitespacesAndNewlines).joined()
     }
 }
 
