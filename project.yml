@@ -10,7 +10,9 @@ targets:
     type: application
     platform: macOS
     sources:
-      - Elysia
+      - path: Elysia
+        excludes:
+          - MediaLibrary.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.macwave.Elysia
