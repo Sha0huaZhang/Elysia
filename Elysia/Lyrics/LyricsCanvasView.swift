@@ -1369,27 +1369,31 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             ofSize: max(11, font.pointSize * 0.67),
             weight: .regular
         )
+        let supplementaryReserve: CGFloat
         if let supplementaryText, !supplementaryText.isEmpty {
-            supplementaryLayer = KaraokeTextLayer(
+            let layer = KaraokeTextLayer(
                 text: supplementaryText,
                 font: supplementaryFont,
                 color: supplementaryColor,
                 width: width,
                 scale: contentsScale
             )
+            supplementaryLayer = layer
+            supplementaryReserve = 5 + layer.textHeight
         } else {
-            // Reserve the same vertical space when there is no translation or
-            // transliteration, so every line keeps the same rhythm.
-            supplementaryLayer = KaraokeTextLayer(
+            // Lines without translation/transliteration still keep a small
+            // gap, but only half of a real supplementary row.
+            let placeholder = KaraokeTextLayer(
                 text: " ",
                 font: supplementaryFont,
                 color: .clear,
                 width: width,
                 scale: contentsScale
             )
+            supplementaryLayer = nil
+            supplementaryReserve = (5 + placeholder.textHeight) * 0.5
         }
-        textHeight = upcomingLayer.textHeight
-            + (supplementaryLayer.map { 5 + $0.textHeight } ?? 0)
+        textHeight = upcomingLayer.textHeight + supplementaryReserve
 
         var location = 0
         var built: [TimedRange] = []
