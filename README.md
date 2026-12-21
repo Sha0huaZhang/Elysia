@@ -123,9 +123,16 @@ play; clicking one says why.
 **Lyrics ⌘L** — opens an Apple Music-style lyrics page for the current song.
 Lyrics come from Music.app's local cache first; if that has no entry, Elysia
 looks up synchronized lyrics on [LRCLIB](https://lrclib.net) using the song's
-title, artist, and duration. Nothing needs to be imported. Click a lyric line
-to seek. The page uses the cover as a blurred background and shows synced
-scrolling, word highlighting, translations, and transliterations when available.
+title, artist, and duration. Click a lyric line to seek. The page uses the cover
+as a blurred background and shows synced scrolling, word highlighting,
+translations, and transliterations when available.
+
+**Import lyrics** — use the import or paste button on the lyrics page (or the
+empty state) to add an `.lrc` / `.ttml` file or paste the text directly. A
+user-imported file always takes priority over Apple Music and LRCLIB. In `.lrc`,
+use `[mm:ss.xx][ro:pinyin]` (or `[注音:...]`) for pronunciation and
+`[mm:ss.xx][tr:translation]` for a translation. `.ttml` files can use standard
+`<translations>` and `<transliterations>` blocks.
 
 **Playlists** are kept inside Elysia. They are never written to Apple Music, and
 nothing in Apple Music is changed.
