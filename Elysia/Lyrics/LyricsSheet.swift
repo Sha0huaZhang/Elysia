@@ -156,12 +156,14 @@ struct LyricsSheet: View {
                     .lineLimit(1)
             }
 
+            Spacer(minLength: 24)
+
             progressView
             transportView
             volumeView
-            Spacer(minLength: 0)
         }
         .foregroundStyle(.white)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
     }
 
     @ViewBuilder
