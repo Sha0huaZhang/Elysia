@@ -29,15 +29,24 @@ final class LyricsController: ObservableObject {
         isLoading = true
 
         let provider = provider
-        let result = await Task.detached(priority: .userInitiated) {
+        var result = await Task.detached(priority: .userInitiated) {
             provider.lyrics(for: track)
         }.value
+
+        if result.lines.isEmpty {
+            if let online = await LRCLyricsProvider.lyrics(for: track) {
+                result = online
+            }
+        }
 
         guard loadedKey == key else { return }
         cache[key] = result
         document = result
         isLoading = false
-        Diagnostics.log("歌词《\(track.displayName)》读取完成：\(result.lines.count) 行，逐字=\(result.wordTiming.rawValue)")
+        Diagnostics.log(
+            "歌词《\(track.displayName)》读取完成：\(result.lines.count) 行，"
+                + "逐字=\(result.wordTiming.rawValue)，来源=\(result.source)"
+        )
     }
 
     func reload(track: LyricsTrack, key: String) async {

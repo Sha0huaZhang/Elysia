@@ -48,6 +48,7 @@
 		EB5FA17C967C53A1C3DD9E81 /* ComingSoonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81BE71E0D701C7FADDF2CBDA /* ComingSoonView.swift */; };
 		F2201006CE14AB6F51020508 /* AppleTTMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD943DBD71C2E258AD1F35 /* AppleTTMLParser.swift */; };
 		F337F9E10FAD6FB1534FFD6A /* LyricsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5912598372A3753F386D71C7 /* LyricsModels.swift */; };
+		F3E750C96B75E7912B5C948B /* LRCLyricsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F823B16AC40D7E5020F208DA /* LRCLyricsProvider.swift */; };
 		F4B64DA47184F93B7D2C9801 /* MediaKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2A7E5A10306C7BCB1D28C8 /* MediaKeys.swift */; };
 		F547D81D873C00B60F3CF688 /* RowRangeSelect.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16849A537B404A705351981 /* RowRangeSelect.swift */; };
 		F90A150F71B51B8658675A29 /* GlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8710253F4733CD68A4BE73DA /* GlassStyle.swift */; };
@@ -101,6 +102,7 @@
 		E41EFAAD4F3E3C0C26348536 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		E531EB480CB91E29ADA83D92 /* LyricsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsController.swift; sourceTree = "<group>"; };
 		F17B0A2E22A738FA40E07275 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
+		F823B16AC40D7E5020F208DA /* LRCLyricsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCLyricsProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -110,6 +112,7 @@
 				69E1D9137CC2217D9685702E /* AppleMusicCacheLyricsProvider.swift */,
 				07FD943DBD71C2E258AD1F35 /* AppleTTMLParser.swift */,
 				96B9169D315DA74CC2E3A22B /* KaraokeRenderer.swift */,
+				F823B16AC40D7E5020F208DA /* LRCLyricsProvider.swift */,
 				E531EB480CB91E29ADA83D92 /* LyricsController.swift */,
 				5912598372A3753F386D71C7 /* LyricsModels.swift */,
 				CCFB37F3F904481B495874C6 /* LyricsSheet.swift */,
@@ -302,6 +305,7 @@
 				97FE602EB92671F7F0D52D96 /* ElysiaApp.swift in Sources */,
 				F90A150F71B51B8658675A29 /* GlassStyle.swift in Sources */,
 				8DB2CACA08D501BED4013A83 /* KaraokeRenderer.swift in Sources */,
+				F3E750C96B75E7912B5C948B /* LRCLyricsProvider.swift in Sources */,
 				3E712B5954A740DA3927B56E /* LibraryLimits.swift in Sources */,
 				BCBC3BE627EB06BF9DFD5FF1 /* LyricsController.swift in Sources */,
 				F337F9E10FAD6FB1534FFD6A /* LyricsModels.swift in Sources */,
