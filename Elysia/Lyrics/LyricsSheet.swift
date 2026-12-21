@@ -36,14 +36,20 @@ struct LyricsSheet: View {
         isDraggingPosition ? dragPosition : position
     }
 
-    private var currentIndex: Int? {
-        guard document.isSynced else { return nil }
-        if let index = document.lineIndex(at: displayedPosition) {
-            return index
+    private var firstLyricTime: Double? {
+        document.lines.first?.time
+    }
+
+    private var isBeforeFirstLyric: Bool {
+        guard document.isSynced, let first = firstLyricTime, first > 0 else {
+            return false
         }
-        // Before the first lyric starts (instrumental intro), keep the first
-        // line in focus instead of showing a page of equally dim text.
-        return document.lines.isEmpty ? nil : 0
+        return displayedPosition < first
+    }
+
+    private var introProgress: Double {
+        guard let first = firstLyricTime, first > 0 else { return 0 }
+        return min(1, max(0, displayedPosition / first))
     }
 
     var body: some View {
@@ -294,8 +300,27 @@ struct LyricsSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if document.lines.isEmpty {
             emptyState
+        } else if document.isSynced {
+            ZStack(alignment: .topLeading) {
+                LyricsCanvasRepresentable(
+                    document: document,
+                    position: displayedPosition,
+                    isPlaying: isPlaying,
+                    onSeek: onSeek
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                if isBeforeFirstLyric {
+                    IntroDotsView(progress: introProgress, isPlaying: isPlaying)
+                        .padding(.top, 46)
+                        .padding(.leading, 8)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.25), value: isBeforeFirstLyric)
         } else {
-            lyricsScrollView
+            plainLyricsScrollView
         }
     }
 
@@ -329,107 +354,20 @@ struct LyricsSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var lyricsScrollView: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
-                    ForEach(Array(document.lines.enumerated()), id: \.offset) { index, line in
-                        lyricRow(index: index, line: line)
-                            .id(index)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                if document.isSynced {
-                                    onSeek(line.time)
-                                }
-                            }
-                    }
+    private var plainLyricsScrollView: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                ForEach(Array(document.lines.enumerated()), id: \.offset) { _, line in
+                    Text(line.text)
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.72))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.vertical, 150)
-                .padding(.trailing, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .scrollIndicators(.hidden)
-            .onAppear {
-                scroll(proxy, to: currentIndex, animated: false)
-            }
-            .onChange(of: currentIndex) { newValue in
-                scroll(proxy, to: newValue, animated: true)
-            }
-            .onChange(of: cacheKey) { _ in
-                scroll(proxy, to: currentIndex, animated: false)
-            }
+            .padding(.vertical, 80)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    @ViewBuilder
-    private func lyricRow(index: Int, line: LyricLine) -> some View {
-        let isCurrent = index == currentIndex
-        let primaryText = normalizedLyricText(line.text)
-        let transliteration = visibleSubtitle(line.transliteration, excluding: [primaryText])
-        let translation = visibleSubtitle(
-            line.translation,
-            excluding: [primaryText] + [transliteration].compactMap { $0.map(normalizedLyricText) }
-        )
-
-        VStack(alignment: .leading, spacing: 6) {
-            if isCurrent, document.hasKaraoke {
-                CurrentLyricLineView(
-                    line: line,
-                    basePosition: position,
-                    isPlaying: isPlaying
-                )
-            } else {
-                Text(line.text)
-                    .font(.system(
-                        size: isCurrent ? 30 : 25,
-                        weight: isCurrent ? .bold : .semibold
-                    ))
-                    .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.52))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let transliteration {
-                Text(transliteration)
-                    .font(.system(size: isCurrent ? 17 : 15, weight: .semibold))
-                    .foregroundStyle(isCurrent ? Color.white.opacity(0.9) : Color.white.opacity(0.46))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let translation {
-                Text(translation)
-                    .font(.system(size: isCurrent ? 17 : 15))
-                    .foregroundStyle(isCurrent ? Color.white.opacity(0.82) : Color.white.opacity(0.4))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    private func visibleSubtitle(_ value: String?, excluding matches: [String]) -> String? {
-        guard let value else { return nil }
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        let normalized = normalizedLyricText(trimmed)
-        guard !matches.contains(normalized) else { return nil }
-        return trimmed
-    }
-
-    private func normalizedLyricText(_ value: String) -> String {
-        value.components(separatedBy: .whitespacesAndNewlines).joined()
-    }
-
-    private func scroll(
-        _ proxy: ScrollViewProxy,
-        to index: Int?,
-        animated: Bool
-    ) {
-        guard let index, document.lines.indices.contains(index) else { return }
-        if animated {
-            withAnimation(.easeInOut(duration: 0.35)) {
-                proxy.scrollTo(index, anchor: .center)
-            }
-        } else {
-            proxy.scrollTo(index, anchor: .center)
-        }
+        .scrollIndicators(.hidden)
     }
 
     // MARK: - Helpers
@@ -466,60 +404,25 @@ struct LyricsSheet: View {
     }
 }
 
-/// The currently sung line, interpolating the 500 ms playback samples to keep
-/// word highlighting smooth between polls.
-private struct CurrentLyricLineView: View {
-    let line: LyricLine
-    let basePosition: Double
+/// Apple Music's three-dot intro indicator shown before the first lyric.
+private struct IntroDotsView: View {
+    let progress: Double
     let isPlaying: Bool
 
-    @State private var anchorPosition: Double
-    @State private var anchorTime: CFTimeInterval
-    @State private var previousIsPlaying: Bool
-
-    init(line: LyricLine, basePosition: Double, isPlaying: Bool) {
-        self.line = line
-        self.basePosition = basePosition
-        self.isPlaying = isPlaying
-        _anchorPosition = State(initialValue: basePosition)
-        _anchorTime = State(initialValue: CACurrentMediaTime())
-        _previousIsPlaying = State(initialValue: isPlaying)
-    }
-
     var body: some View {
-        TimelineView(.animation(paused: !isPlaying)) { _ in
-            let now = CACurrentMediaTime()
-            let currentPosition = anchorPosition + (isPlaying ? max(0, now - anchorTime) : 0)
-
-            Text(KaraokeRenderer.attributed(
-                line: line,
-                position: currentPosition,
-                fontSize: 30,
-                fontWeight: .bold,
-                sungColor: .white,
-                activeColor: .white,
-                upcomingColor: Color.white.opacity(0.55)
-            ))
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .onChange(of: basePosition) { newValue in
-            let now = CACurrentMediaTime()
-            let predicted = anchorPosition + (isPlaying ? max(0, now - anchorTime) : 0)
-            if !isPlaying || abs(newValue - predicted) > 0.75 {
-                anchorPosition = newValue
-            } else {
-                // A small correction avoids a visible step every polling tick.
-                anchorPosition = predicted + (newValue - predicted) * 0.15
+        TimelineView(.animation(paused: !isPlaying)) { timeline in
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            let active = min(2, Int(progress * 3))
+            HStack(spacing: 12) {
+                ForEach(0..<3, id: \.self) { index in
+                    let isActive = index == active
+                    Circle()
+                        .fill(Color.white.opacity(isActive ? 1 : 0.28))
+                        .frame(width: 10, height: 10)
+                        .scaleEffect(isActive ? 1 + 0.18 * sin(time * 4) : 1)
+                }
             }
-            anchorTime = now
-        }
-        .onChange(of: isPlaying) { newValue in
-            let now = CACurrentMediaTime()
-            if previousIsPlaying {
-                anchorPosition += max(0, now - anchorTime)
-            }
-            anchorTime = now
-            previousIsPlaying = newValue
+            .frame(height: 22)
         }
     }
 }
