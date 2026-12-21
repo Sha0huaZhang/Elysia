@@ -381,7 +381,7 @@ struct LyricsSheet: View {
 
                 if isBeforeFirstLyric {
                     IntroDotsView(progress: introProgress, isPlaying: isPlaying)
-                        .padding(.top, 46)
+                        .frame(height: 160, alignment: .leading)
                         .padding(.leading, 8)
                         .allowsHitTesting(false)
                         .transition(.opacity)

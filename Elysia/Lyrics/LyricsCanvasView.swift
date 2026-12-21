@@ -103,6 +103,8 @@ final class LyricsCanvasView: NSView {
     private var lines: [LyricLine] = []
     private var hasWordTiming = true
     private var activeIndex: Int?
+    private var isIntro = false
+    private var visualIsIntro = false
     private var message: String?
     private var plainText: String?
 
@@ -244,7 +246,9 @@ final class LyricsCanvasView: NSView {
         message = nil
         plainText = nil
         updateClock(position: position, isPlaying: isPlaying)
-        activeIndex = document.lineIndex(at: position)
+        let index = document.lineIndex(at: position)
+        isIntro = index == nil && !lines.isEmpty
+        activeIndex = index ?? (lines.isEmpty ? nil : 0)
         if changed {
             invalidateGeometry()
         }
@@ -552,13 +556,18 @@ final class LyricsCanvasView: NSView {
 
         let frameTime = CACurrentMediaTime()
         let position = interpolatedPosition(at: frameTime)
-        let resolvedIndex = lineIndex(at: position)
-        let displayIndex = resolvedIndex ?? 0
-        let lineChanged = activeIndex != resolvedIndex
+        let rawIndex = lineIndex(at: position)
+        let intro = rawIndex == nil
+        let resolvedIndex = rawIndex ?? 0
+        let displayIndex = resolvedIndex
+        let lineChanged = activeIndex != resolvedIndex || isIntro != intro
         let previousIndex = activeIndex
+        isIntro = intro
         activeIndex = resolvedIndex
         guard displayIndex < karaokeLayers.count else { return }
-        var needsLineStateUpdate = lineChanged || visualActiveIndex != resolvedIndex
+        var needsLineStateUpdate = lineChanged
+            || visualActiveIndex != resolvedIndex
+            || visualIsIntro != intro
         let anticipatedIndex = lineIndex(
             at: position + AnimationSpec.lineScrollHeadstart
         ) ?? displayIndex
@@ -578,7 +587,11 @@ final class LyricsCanvasView: NSView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         if needsLineStateUpdate || !animateLineChange {
-            updateLineStates(activeIndex: resolvedIndex, animated: animateLineChange)
+            updateLineStates(
+                activeIndex: resolvedIndex,
+                isIntro: intro,
+                animated: animateLineChange
+            )
             for (index, lineLayer) in karaokeLayers.enumerated() where index != displayIndex {
                 lineLayer.updateProgress(
                     position: position + AnimationSpec.animationHeadstart,
@@ -595,19 +608,18 @@ final class LyricsCanvasView: NSView {
                 animated: animateLineChange && isContinuousAdvance
             )
         }
-        if let resolvedIndex {
-            karaokeLayers[resolvedIndex].updateProgress(
-                position: position + AnimationSpec.animationHeadstart,
-                animated: animateLineChange
-            )
-        }
+        karaokeLayers[resolvedIndex].updateProgress(
+            position: position + AnimationSpec.animationHeadstart,
+            animated: animateLineChange
+        )
         CATransaction.commit()
     }
 
-    private func updateLineStates(activeIndex: Int?, animated: Bool) {
+    private func updateLineStates(activeIndex: Int, isIntro: Bool, animated: Bool) {
         let previous = visualActiveIndex
         visualActiveIndex = activeIndex
-        let visibilityCenter = browsingIndex ?? activeIndex ?? 0
+        visualIsIntro = isIntro
+        let visibilityCenter = browsingIndex ?? activeIndex
         let visibleRadius = visibleLineRadius
 
         for index in karaokeLayers.indices {
@@ -619,19 +631,17 @@ final class LyricsCanvasView: NSView {
             }
             let opacity: Float
             let scale: CGFloat
-            let distanceToFocus: Int
-            if let activeIndex {
-                distanceToFocus = abs(index - activeIndex)
-                if index == activeIndex {
-                    opacity = 1
-                    scale = 1.12
-                } else {
-                    opacity = max(0.16, 0.64 - Float(distanceToFocus) * 0.10)
-                    scale = 1
-                }
+            let distanceToFocus = abs(index - activeIndex)
+            if isIntro {
+                // Keep the first line visible under the three intro dots,
+                // but dimmed until it actually starts.
+                opacity = max(0.16, 0.54 - Float(distanceToFocus) * 0.06)
+                scale = 1
+            } else if index == activeIndex {
+                opacity = 1
+                scale = 1.12
             } else {
-                distanceToFocus = abs(index - visibilityCenter)
-                opacity = max(0.18, 0.54 - Float(distanceToFocus) * 0.06)
+                opacity = max(0.16, 0.64 - Float(distanceToFocus) * 0.10)
                 scale = 1
             }
             let blurRadius = distanceToFocus == 0
@@ -651,9 +661,15 @@ final class LyricsCanvasView: NSView {
     }
 
     private func scroll(to index: Int, animated: Bool) {
-        // Before the first lyric, sit the first line lower so the SwiftUI
-        // three-dot intro indicator has room above it.
-        let focusRatio: CGFloat = activeIndex == nil ? 0.28 : scrollFocusRatio
+        // Treat the three-dot intro as two lyric rows tall: place the first
+        // lyric below twice its normal row height.
+        let focusRatio: CGFloat
+        if isIntro, lineHeights.indices.contains(index) {
+            let rowHeight = lineHeights[index]
+            focusRatio = min(0.55, (rowHeight * 2.5) / max(1, bounds.height))
+        } else {
+            focusRatio = scrollFocusRatio
+        }
         let target = lineCenters[index] - bounds.height * focusRatio
         if !isScrollStateInitialized {
             isScrollStateInitialized = true
@@ -748,7 +764,7 @@ final class LyricsCanvasView: NSView {
         if let activeIndex {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
-            updateLineStates(activeIndex: activeIndex, animated: false)
+            updateLineStates(activeIndex: activeIndex, isIntro: isIntro, animated: false)
             CATransaction.commit()
         }
 
@@ -773,7 +789,7 @@ final class LyricsCanvasView: NSView {
             + AnimationSpec.manualScrollFollowDelay
         scroll(to: index, animated: true)
         if let activeIndex {
-            updateLineStates(activeIndex: activeIndex, animated: true)
+            updateLineStates(activeIndex: activeIndex, isIntro: isIntro, animated: true)
         }
     }
 
@@ -1349,16 +1365,28 @@ private final class KaraokeLineLayer: NoImplicitAnimationLayer {
             width: width,
             scale: contentsScale
         )
+        let supplementaryFont = NSFont.systemFont(
+            ofSize: max(11, font.pointSize * 0.67),
+            weight: .regular
+        )
         if let supplementaryText, !supplementaryText.isEmpty {
             supplementaryLayer = KaraokeTextLayer(
                 text: supplementaryText,
-                font: NSFont.systemFont(ofSize: max(11, font.pointSize * 0.67), weight: .regular),
+                font: supplementaryFont,
                 color: supplementaryColor,
                 width: width,
                 scale: contentsScale
             )
         } else {
-            supplementaryLayer = nil
+            // Reserve the same vertical space when there is no translation or
+            // transliteration, so every line keeps the same rhythm.
+            supplementaryLayer = KaraokeTextLayer(
+                text: " ",
+                font: supplementaryFont,
+                color: .clear,
+                width: width,
+                scale: contentsScale
+            )
         }
         textHeight = upcomingLayer.textHeight
             + (supplementaryLayer.map { 5 + $0.textHeight } ?? 0)
