@@ -279,6 +279,12 @@ struct LyricsSheet: View {
 
     private var transportView: some View {
         HStack(spacing: 24) {
+            // Invisible mirror of the mode button on the right, so the
+            // play/pause button sits exactly in the middle of the row.
+            Image(systemName: modeIcon)
+                .opacity(0)
+                .accessibilityHidden(true)
+
             Button(action: onPrevious) {
                 Image(systemName: "backward.fill")
             }
