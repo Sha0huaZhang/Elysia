@@ -134,6 +134,13 @@ use `[mm:ss.xx][ro:pinyin]` (or `[注音:...]`) for pronunciation and
 `[mm:ss.xx][tr:translation]` for a translation. `.ttml` files can use standard
 `<translations>` and `<transliterations>` blocks.
 
+**Song context menu** — right-click any song to play it, add lyrics (import or
+paste), rename it, edit its song info, change its cover, add it to Elysia
+playlists, show it in Finder, or remove it from your Apple Music library.
+Renaming, metadata edits, cover changes, and removal act on Apple Music itself
+and only run when you choose them; cloud or not-downloaded songs may not allow
+cover changes.
+
 **Playlists** are kept inside Elysia. They are never written to Apple Music, and
 nothing in Apple Music is changed.
 
