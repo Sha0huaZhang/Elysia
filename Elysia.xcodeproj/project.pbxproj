@@ -48,6 +48,7 @@
 		E452477EDC5BB5975EECC2C6 /* MusicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A292C0664297A35CD4E374F /* MusicModel.swift */; };
 		E83C376871856CED1A113902 /* AlbumsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CB90AA0C86425B39EC6766 /* AlbumsView.swift */; };
 		EB5FA17C967C53A1C3DD9E81 /* ComingSoonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81BE71E0D701C7FADDF2CBDA /* ComingSoonView.swift */; };
+		F14549916831D00B16D5E626 /* SongEditorSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9773A9E07A2212FD7F01C13 /* SongEditorSheets.swift */; };
 		F2201006CE14AB6F51020508 /* AppleTTMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD943DBD71C2E258AD1F35 /* AppleTTMLParser.swift */; };
 		F337F9E10FAD6FB1534FFD6A /* LyricsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5912598372A3753F386D71C7 /* LyricsModels.swift */; };
 		F3E750C96B75E7912B5C948B /* LRCLyricsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F823B16AC40D7E5020F208DA /* LRCLyricsProvider.swift */; };
@@ -93,6 +94,7 @@
 		8DBF8BDB0BD18BC704604D82 /* SongSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongSearch.swift; sourceTree = "<group>"; };
 		96B9169D315DA74CC2E3A22B /* KaraokeRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaraokeRenderer.swift; sourceTree = "<group>"; };
 		A0737928E41B180E0C8404F4 /* ElysiaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElysiaApp.swift; sourceTree = "<group>"; };
+		A9773A9E07A2212FD7F01C13 /* SongEditorSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongEditorSheets.swift; sourceTree = "<group>"; };
 		B0F90AE30B61A5EA27E51A9E /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		B2F810C8F522F45CBCCA1060 /* ElysiaProbe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ElysiaProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4FA85969FCFEE5696C9E527 /* ArtistsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistsView.swift; sourceTree = "<group>"; };
@@ -160,6 +162,7 @@
 				B64795FDA612B173C0FC681D /* SettingsView.swift */,
 				82042435909503373FD81B3B /* SidebarView.swift */,
 				5BA0C54EBC4DF4AF2AC64211 /* SongAdvance.swift */,
+				A9773A9E07A2212FD7F01C13 /* SongEditorSheets.swift */,
 				4EFFB3A0030F2EBFC8CE58C5 /* SongListView.swift */,
 				6CE4BC4FDDF7FD5A622A844D /* SongOrder.swift */,
 				8DBF8BDB0BD18BC704604D82 /* SongSearch.swift */,
@@ -331,6 +334,7 @@
 				B00E267D6A675A48B94E1AFB /* SettingsView.swift in Sources */,
 				CE2F9A9B3941F9706C319C76 /* SidebarView.swift in Sources */,
 				3580F9DC045B034F18DB2FAB /* SongAdvance.swift in Sources */,
+				F14549916831D00B16D5E626 /* SongEditorSheets.swift in Sources */,
 				C47AB7DA93AC542FEDD5FDC6 /* SongListView.swift in Sources */,
 				3AEFE0BA18EDAB3945B0C592 /* SongOrder.swift in Sources */,
 				291BE9367DA5A31563CFAC95 /* SongSearch.swift in Sources */,
