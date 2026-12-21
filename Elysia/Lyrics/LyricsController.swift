@@ -69,13 +69,8 @@ final class LyricsController: ObservableObject {
 
     /// Saves and immediately shows a user-supplied LRC/TTML file.
     func importLyrics(from url: URL, for track: LyricsTrack, key: String) async throws {
-        let text = try LyricsImportStore.readText(at: url)
-        try importLyrics(
-            text: text,
-            fileExtension: url.pathExtension,
-            for: track,
-            key: key
-        )
+        let parsed = try LyricsImportStore.importFile(at: url, for: track.id)
+        applyImported(parsed, for: track, key: key)
     }
 
     /// Saves and immediately shows lyrics pasted by the user.
@@ -85,17 +80,15 @@ final class LyricsController: ObservableObject {
         for track: LyricsTrack,
         key: String
     ) throws {
-        guard let parsed = LyricsImportStore.parse(
-            text: text,
-            fileExtension: fileExtension
-        ) else {
-            throw LyricsImportError.empty
-        }
-        try LyricsImportStore.save(
-            text: text,
+        let parsed = try LyricsImportStore.importText(
+            text,
             fileExtension: fileExtension,
             for: track.id
         )
+        applyImported(parsed, for: track, key: key)
+    }
+
+    private func applyImported(_ parsed: LyricsDocument, for track: LyricsTrack, key: String) {
         cache[key] = parsed
         document = parsed
         loadedKey = key

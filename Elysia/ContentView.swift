@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 // MARK: - 主视图
 struct ContentView: View {
@@ -107,6 +108,14 @@ struct ContentView: View {
     @State private var isShowingLyrics = false
     /// 点选了离线时播不了的曲目，弹出说明
     @State private var isShowingOfflineBlocked = false
+    /// 歌曲右键菜单打开的编辑/导入窗口
+    @State private var songRenameTarget: Song?
+    @State private var songMetadataTarget: Song?
+    @State private var songRemoveTarget: Song?
+    @State private var lyricPasteTarget: Song?
+    @State private var songActionError: String?
+    /// 歌单内容变化后刷新右键菜单里的「加入歌单」
+    @State private var playlistRevision = 0
 
     var body: some View {
         NavigationSplitView {
@@ -159,6 +168,93 @@ struct ContentView: View {
                 onVolumeChange: { applyVolumeWhileDragging($0) },
                 onVolumeCommit: { commitVolume($0) }
             )
+        }
+        .sheet(item: $songRenameTarget) { song in
+            SongRenameSheet(
+                song: song,
+                onSave: { newName in
+                    songRenameTarget = nil
+                    MusicData.renameTrack(persistentID: song.id, to: newName) { ok in
+                        if ok {
+                            Diagnostics.log("重命名歌曲《\(song.title)》→《\(newName)》")
+                            refreshLibrary()
+                        } else {
+                            songActionError = String(localized: "songs.action.failed")
+                        }
+                    }
+                },
+                onCancel: { songRenameTarget = nil }
+            )
+        }
+        .sheet(item: $songMetadataTarget) { song in
+            SongMetadataEditorSheet(
+                song: song,
+                onSave: { edit in
+                    songMetadataTarget = nil
+                    MusicData.updateTrackMetadata(
+                        persistentID: song.id,
+                        title: edit.trimmedTitle,
+                        artist: edit.artist,
+                        album: edit.album,
+                        albumArtist: edit.albumArtist,
+                        trackNumber: edit.parsedTrackNumber,
+                        discNumber: edit.parsedDiscNumber
+                    ) { ok in
+                        if ok {
+                            Diagnostics.log("编辑歌曲信息《\(song.title)》→《\(edit.trimmedTitle)》")
+                            refreshLibrary()
+                        } else {
+                            songActionError = String(localized: "songs.action.failed")
+                        }
+                    }
+                },
+                onCancel: { songMetadataTarget = nil }
+            )
+        }
+        .sheet(item: $lyricPasteTarget) { song in
+            LyricsPasteSheet(
+                onImport: { text in
+                    importPastedLyrics(text, for: song)
+                },
+                onCancel: { lyricPasteTarget = nil }
+            )
+        }
+        .alert(
+            "songs.action.failed.title",
+            isPresented: Binding(
+                get: { songActionError != nil },
+                set: { if !$0 { songActionError = nil } }
+            )
+        ) {
+            Button("common.gotIt") { songActionError = nil }
+                .keyboardShortcut(.defaultAction)
+        } message: {
+            Text(songActionError ?? "")
+        }
+        .confirmationDialog(
+            "songs.remove.confirm.title",
+            isPresented: Binding(
+                get: { songRemoveTarget != nil },
+                set: { if !$0 { songRemoveTarget = nil } }
+            ),
+            presenting: songRemoveTarget
+        ) { song in
+            Button("common.remove", role: .destructive) {
+                songRemoveTarget = nil
+                MusicData.removeTrack(persistentID: song.id) { ok in
+                    if ok {
+                        Diagnostics.log("从 Apple Music 资料库移除《\(song.title)》")
+                        refreshLibrary()
+                    } else {
+                        songActionError = String(localized: "songs.remove.failed")
+                    }
+                }
+            }
+            Button("common.cancel", role: .cancel) {
+                songRemoveTarget = nil
+            }
+        } message: { song in
+            Text(String(format: String(localized: "songs.remove.confirm.message"), song.title))
         }
         .task(id: nowPlayingID) {
             await loadNowPlayingArtwork()
@@ -725,8 +821,115 @@ struct ContentView: View {
             isReorderEnabled: isReorderEnabled,
             isSearching: isSearching,
             onPlay: playFromList,
-            onReorder: onReorder
+            onReorder: onReorder,
+            playlists: songMenuPlaylists,
+            onTogglePlaylist: togglePlaylist,
+            onImportLyrics: requestImportLyrics,
+            onPasteLyrics: { lyricPasteTarget = $0 },
+            onRemoveLyrics: removeImportedLyrics,
+            onRename: { songRenameTarget = $0 },
+            onEditMetadata: { songMetadataTarget = $0 },
+            onChangeCover: chooseCover,
+            onShowInFinder: showInFinder,
+            onRemoveFromLibrary: { songRemoveTarget = $0 }
         )
+    }
+
+    private var songMenuPlaylists: [Playlist] {
+        _ = playlistRevision
+        return PlaylistStore().all
+    }
+
+    private func togglePlaylist(_ song: Song, _ playlist: Playlist) {
+        let store = PlaylistStore()
+        let ids: [String]
+        if playlist.songIDs.contains(song.id) {
+            ids = playlist.songIDs.filter { $0 != song.id }
+        } else {
+            ids = playlist.songIDs + [song.id]
+        }
+        guard let updated = store.update(id: playlist.id, name: playlist.name, songIDs: ids) else {
+            return
+        }
+        playlistRevision += 1
+        Diagnostics.log("歌单《\(updated.name)》\(ids.contains(song.id) ? "加入" : "移除")《\(song.title)》")
+    }
+
+    private func requestImportLyrics(for song: Song) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = LyricsImportStore.allowedContentTypes
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.title = String(localized: "lyrics.import.title")
+        panel.prompt = String(localized: "lyrics.import.confirm")
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            do {
+                let parsed = try LyricsImportStore.importFile(at: url, for: song.id)
+                Diagnostics.log("导入歌词《\(song.title)》：\(parsed.lines.count) 行")
+            } catch {
+                songActionError = error.localizedDescription
+            }
+        }
+    }
+
+    private func importPastedLyrics(_ text: String, for song: Song) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            lyricPasteTarget = nil
+            songActionError = LyricsImportError.empty.localizedDescription
+            return
+        }
+        let fileExtension = trimmed.hasPrefix("<") ? "ttml" : "lrc"
+        do {
+            let parsed = try LyricsImportStore.importText(
+                text,
+                fileExtension: fileExtension,
+                for: song.id
+            )
+            Diagnostics.log("粘贴歌词《\(song.title)》：\(parsed.lines.count) 行")
+            lyricPasteTarget = nil
+        } catch {
+            lyricPasteTarget = nil
+            songActionError = error.localizedDescription
+        }
+    }
+
+    private func removeImportedLyrics(for song: Song) {
+        LyricsImportStore.remove(for: song.id)
+        Diagnostics.log("移除用户导入歌词《\(song.title)》")
+    }
+
+    private func chooseCover(for song: Song) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png, .jpeg, .tiff, .heic, .image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.title = String(localized: "songs.cover.chooseTitle")
+        panel.prompt = String(localized: "playlists.confirm")
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            MusicData.setTrackArtwork(persistentID: song.id, imageURL: url) { ok in
+                if ok {
+                    Diagnostics.log("更换封面《\(song.title)》")
+                    refreshLibrary()
+                } else {
+                    songActionError = String(localized: "songs.cover.failed")
+                }
+            }
+        }
+    }
+
+    private func showInFinder(for song: Song) {
+        MusicData.revealInFinder(persistentID: song.id) { ok in
+            if !ok {
+                songActionError = String(localized: "songs.showInFinder.failed")
+            }
+        }
     }
 
     /// 把这次读库的结果写进日志：曲目数、位置范围、按自定义顺序补位的新歌、

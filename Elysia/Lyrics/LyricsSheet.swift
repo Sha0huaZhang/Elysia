@@ -553,7 +553,7 @@ private struct IntroDotsView: View {
 
 
 /// Paste raw LRC / TTML text as user lyrics.
-private struct LyricsPasteSheet: View {
+struct LyricsPasteSheet: View {
     let onImport: (String) -> Void
     let onCancel: () -> Void
 

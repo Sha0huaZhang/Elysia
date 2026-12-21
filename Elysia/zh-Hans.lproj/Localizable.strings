@@ -200,3 +200,38 @@
 
 /* 尚未实现的栏目 */
 "comingSoon.message" = "该功能还在开发中";
+
+/* 歌曲右键菜单 */
+"common.play"           = "播放";
+"common.rename"         = "重命名";
+"common.editMetadata"   = "编辑歌曲信息…";
+"common.changeCover"    = "更换封面…";
+"common.addToPlaylist"  = "加入歌单";
+"common.showInFinder"   = "在 Finder 中显示";
+"common.remove"         = "从曲库移除…";
+
+"lyrics.menu.add"       = "添加歌词";
+"lyrics.menu.import"    = "从文件导入…";
+"lyrics.menu.paste"     = "粘贴歌词…";
+
+"songs.rename.title"       = "重命名歌曲";
+"songs.rename.placeholder" = "歌曲名";
+
+"import.name"        = "歌名";
+"import.artist"      = "歌手";
+"import.album"       = "专辑";
+"import.albumArtist" = "专辑歌手";
+"import.trackNumber" = "曲目号";
+"import.discNumber"  = "碟号";
+
+"metadata.title"          = "编辑歌曲信息";
+"metadata.appleMusicNote" = "这些修改会写入 Apple Music 资料库。";
+
+"songs.action.failed.title"   = "操作失败";
+"songs.action.failed"         = "无法修改 Apple Music 资料库。请确认 Music 正在运行，并允许 Elysia 控制“音乐”。";
+"songs.remove.confirm.title"  = "从曲库移除？";
+"songs.remove.confirm.message" = "这会从 Apple Music 资料库中移除“%@”。此操作无法撤销。";
+"songs.remove.failed"         = "无法从资料库移除这首歌。";
+"songs.cover.chooseTitle"     = "选择封面图片";
+"songs.cover.failed"          = "无法更换封面。云端或未下载的歌曲可能不支持修改封面。";
+"songs.showInFinder.failed"   = "这首歌没有本地文件，无法在 Finder 中显示。";

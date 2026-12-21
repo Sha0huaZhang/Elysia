@@ -52,6 +52,29 @@ enum LyricsImportStore {
         return parse(text: text, fileExtension: url.pathExtension)
     }
 
+    static func hasImport(for trackID: String) -> Bool {
+        existingFile(for: trackID) != nil
+    }
+
+    @discardableResult
+    static func importFile(at url: URL, for trackID: String) throws -> LyricsDocument {
+        let text = try readText(at: url)
+        return try importText(text, fileExtension: url.pathExtension, for: trackID)
+    }
+
+    @discardableResult
+    static func importText(
+        _ text: String,
+        fileExtension: String,
+        for trackID: String
+    ) throws -> LyricsDocument {
+        guard let parsed = parse(text: text, fileExtension: fileExtension) else {
+            throw LyricsImportError.empty
+        }
+        try save(text: text, fileExtension: fileExtension, for: trackID)
+        return parsed
+    }
+
     static func save(text: String, fileExtension: String, for trackID: String) throws {
         try FileManager.default.createDirectory(
             at: directoryURL,

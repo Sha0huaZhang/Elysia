@@ -13,6 +13,16 @@ struct SongListView: View {
     let isSearching: Bool
     let onPlay: (String) -> Void
     let onReorder: ([Song]) -> Void
+    let playlists: [Playlist]
+    let onTogglePlaylist: (Song, Playlist) -> Void
+    let onImportLyrics: (Song) -> Void
+    let onPasteLyrics: (Song) -> Void
+    let onRemoveLyrics: (Song) -> Void
+    let onRename: (Song) -> Void
+    let onEditMetadata: (Song) -> Void
+    let onChangeCover: (Song) -> Void
+    let onShowInFinder: (Song) -> Void
+    let onRemoveFromLibrary: (Song) -> Void
 
     /// 正在拖动的歌曲 ID
     @State private var draggingID: String? = nil
@@ -85,7 +95,17 @@ struct SongListView: View {
                                 isDragging: draggingID == song.id,
                                 isHovered: hoveredID == song.id,
                                 isReorderEnabled: isReorderEnabled,
+                                playlists: playlists,
                                 onPlay: onPlay,
+                                onTogglePlaylist: onTogglePlaylist,
+                                onImportLyrics: onImportLyrics,
+                                onPasteLyrics: onPasteLyrics,
+                                onRemoveLyrics: onRemoveLyrics,
+                                onRename: onRename,
+                                onEditMetadata: onEditMetadata,
+                                onChangeCover: onChangeCover,
+                                onShowInFinder: onShowInFinder,
+                                onRemoveFromLibrary: onRemoveFromLibrary,
                                 onHoverChanged: { hovering in
                                     if hovering {
                                         hoveredID = song.id
@@ -330,7 +350,17 @@ struct SongRowView: View {
     /// 指针是否停在这一行，由列表统一判定（见 SongListView.hoveredID）
     let isHovered: Bool
     let isReorderEnabled: Bool
+    let playlists: [Playlist]
     let onPlay: (String) -> Void
+    let onTogglePlaylist: (Song, Playlist) -> Void
+    let onImportLyrics: (Song) -> Void
+    let onPasteLyrics: (Song) -> Void
+    let onRemoveLyrics: (Song) -> Void
+    let onRename: (Song) -> Void
+    let onEditMetadata: (Song) -> Void
+    let onChangeCover: (Song) -> Void
+    let onShowInFinder: (Song) -> Void
+    let onRemoveFromLibrary: (Song) -> Void
     let onHoverChanged: (Bool) -> Void
     let onDragChanged: (CGFloat, CGFloat, NSImage?) -> Void
     let onDragEnded: (CGFloat, CGFloat) -> Void
@@ -417,6 +447,59 @@ struct SongRowView: View {
         .onTapGesture(count: 2) {
             Diagnostics.log("双击行：\(song.positionText) 《\(song.title)》")
             onPlay(song.id)
+        }
+        .contextMenu {
+            Button("common.play") {
+                onPlay(song.id)
+            }
+
+            Menu("lyrics.menu.add") {
+                Button("lyrics.menu.import") {
+                    onImportLyrics(song)
+                }
+                Button("lyrics.menu.paste") {
+                    onPasteLyrics(song)
+                }
+                if LyricsImportStore.hasImport(for: song.id) {
+                    Divider()
+                    Button("lyrics.removeImport", role: .destructive) {
+                        onRemoveLyrics(song)
+                    }
+                }
+            }
+
+            Button("common.rename") {
+                onRename(song)
+            }
+            Button("common.editMetadata") {
+                onEditMetadata(song)
+            }
+            Button("common.changeCover") {
+                onChangeCover(song)
+            }
+
+            if !playlists.isEmpty {
+                Menu("common.addToPlaylist") {
+                    ForEach(playlists) { playlist in
+                        Toggle(
+                            playlist.name,
+                            isOn: Binding(
+                                get: { playlist.songIDs.contains(song.id) },
+                                set: { _ in onTogglePlaylist(song, playlist) }
+                            )
+                        )
+                    }
+                }
+            }
+
+            Button("common.showInFinder") {
+                onShowInFinder(song)
+            }
+
+            Divider()
+            Button("common.remove", role: .destructive) {
+                onRemoveFromLibrary(song)
+            }
         }
         // 拖动与双击播放共存，互不抢占；搜索时不挂手势（原因见 ReorderDragModifier）
         .modifier(
